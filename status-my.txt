@@ -1,10 +1,4 @@
-файл: playlist-my.m3u
-обновлено: 2026-11-29 10:20 UTC
-каналов: 22
-
-источники:
-ok     1728  https://satexpresstv.ru
-FAIL       https://githubusercontent.com :: <urlopen error [Errno -5] No address associated with hostname>
-FAIL       https://githubusercontent.com :: <urlopen error [Errno -5] No address associated with hostname>
-FAIL       https://githubusercontent.com :: <urlopen error [Errno -5] No address associated with hostname>
-итог: 22 каналов, дублей убрано 17, мусорных ссылок 62, сокращено 0, мёртвых отброшено 0, 1.2 с
+STATUS: OK
+UPDATED: 2026-11-29 10:50:30 UTC
+TOTAL: 22
+TIME: 2.1s

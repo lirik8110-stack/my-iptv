@@ -1,40 +1,18 @@
-#EXTM3U x-tvg-url="https://iptv-org.github.io/epg/index.xml"
-#EXTINF:-1 group-title="ТВ",Discovery (резерв)
-http://178.217.72
-#EXTINF:-1 group-title="ТВ",Nat Geo Wild
-https://splay.uz
-#EXTINF:-1 group-title="ТВ",RT Doc HD
-http://rttv.com
-#EXTINF:-1 group-title="ТВ",Travel Channel HD (резерв)
-http://2.57.217
-#EXTINF:-1 group-title="ТВ",Travel+Adventure
-http://31.148.48
-#EXTINF:-1 group-title="ТВ",Домашний (резерв)
-https://mkpnet.ru
-#EXTINF:-1 group-title="ТВ",Индийское кино
-http://188.113.190
-#EXTINF:-1 group-title="ТВ",Кино 1 International
-https://catcast.tv
-#EXTINF:-1 group-title="ТВ",Кино 1 International (резерв)
-http://catcast.tv
-#EXTINF:-1 group-title="ТВ",Мосфильм. Золотая коллекция
-http://188.190.222
-#EXTINF:-1 group-title="ТВ",Мосфильм. Золотая коллекция (резерв 2)
-https://cinerama.uz
-#EXTINF:-1 group-title="ТВ",Мосфильм. Золотая коллекция (резерв)
-http://5.8.11
-#EXTINF:-1 group-title="ТВ",Моя Планета
-http://vod.tuva.ru
-#EXTINF:-1 group-title="ТВ",Моя стихия
-http://212.15.51
-#EXTINF:-1 group-title="ТВ",Неизвестная планета
-http://teletarget.ru
+#EXTM3U
 #EXTINF:-1 group-title="ТВ",НТВ
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36
 https://ntv.ru
 #EXTINF:-1 group-title="ТВ",НТВ (резерв)
+#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36
 http://ngenix.net
 #EXTINF:-1 group-title="ТВ",НТВ Хит (резерв)
 http://mcx-ix.ru
+#EXTINF:-1 group-title="ТВ",Мосфильм. Золотая коллекция
+http://188.190.222
+#EXTINF:-1 group-title="ТВ",Мосфильм. Золотая коллекция (резерв)
+http://5.8.11
+#EXTINF:-1 group-title="ТВ",Мосфильм. Золотая коллекция (резерв 2)
+https://cinerama.uz
 #EXTINF:-1 group-title="ТВ",Ретро ТВ
 http://splay.uz
 #EXTINF:-1 group-title="ТВ",Ретро ТВ (резерв)
@@ -43,3 +21,27 @@ http://176.118.197
 https://teletarget.ru
 #EXTINF:-1 group-title="ТВ",Советское кино (резерв)
 http://5.9.11
+#EXTINF:-1 group-title="ТВ",Моя стихия
+http://212.15.51
+#EXTINF:-1 group-title="ТВ",Домашний (резерв)
+https://mkpnet.ru
+#EXTINF:-1 group-title="ТВ",Индийское кино
+http://188.113.190
+#EXTINF:-1 group-title="ТВ",Кино 1 International
+https://catcast.tv
+#EXTINF:-1 group-title="ТВ",Кино 1 International (резерв)
+http://catcast.tv
+#EXTINF:-1 group-title="ТВ",Моя Планета
+http://vod.tuva.ru
+#EXTINF:-1 group-title="ТВ",Неизвестная планета
+http://teletarget.ru
+#EXTINF:-1 group-title="ТВ",Travel+Adventure
+http://31.148.48
+#EXTINF:-1 group-title="ТВ",Travel Channel HD (резерв)
+http://2.57.217
+#EXTINF:-1 group-title="ТВ",RT Doc HD
+http://rttv.com
+#EXTINF:-1 group-title="ТВ",Discovery (резерв)
+http://178.217.72
+#EXTINF:-1 group-title="ТВ",Nat Geo Wild
+https://splay.uz

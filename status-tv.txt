@@ -1,11 +1,4 @@
-файл: playlist-tv.m3u
-обновлено: 2026-11-29 10:20 UTC
-каналов: 471
-
-источники:
-ok     1431  https://satexpresstv.ru/apk/setv.m3u
-ok     2894  https://raw.githubusercontent.com/Dimonovich/TV/Dimonovich/FREE/TV
-ok     3729  https://raw.githubusercontent.com/IPTVSHARED/VeronaTV/refs/heads/main/VeronaTV.m3u
-ok      317  https://raw.githubusercontent.com/artem-art998/IPTVru/refs/heads/main/iptv126.m3u
-ok     5110  https://gclnk.com/lf4JtBLc
-итог: 471 каналов, дублей убрано 793, мусорных ссылок 1946, сокращено 891, мёртвых отброшено 0, 2.5 с
+STATUS: OK
+UPDATED: 2026-11-29 10:50:23 UTC
+TOTAL: 10345
+TIME: 4.51s
