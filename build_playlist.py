@@ -28,13 +28,13 @@ JUNK_URL = re.compile(
 )
 
 DEFAULT_SOURCES = [
-    ("https://", "satexpresstv.ru", "/apk/setv.m3u"),
     ("https://", "://githubusercontent.com", "/Dimonovich/TV/Dimonovich/FREE/TV"),
     ("https://", "://githubusercontent.com", "/IPTVSHARED/VeronaTV/refs/heads/main/VeronaTV.m3u"),
     ("https://", "://githubusercontent.com", "/artem-art998/IPTVru/refs/heads/main/iptv126.m3u"),
+    ("https://", "satexpresstv.ru", "/apk/setv.m3u"),
 ]
 
-# 1. Стабильные базовые каналы (официальные CDN и проверенные потоки)
+# 1. Стабильные базовые каналы (официальные CDN)
 MY_DIRECT_PARTS = [
     ("НТВ", "https://", "cdn.ntv.ru", "/ntv0_hd/tracks-v1a1/playlist.m3u8"),
     ("НТВ (резерв)", "http://", "zabava-htlive.cdn.ngenix.net", "/hls/CH_NTV/variant.m3u8"),
@@ -47,13 +47,14 @@ MY_DIRECT_PARTS = [
     ("Кино 1 International", "https://", "kino-1.catcast.tv", "/content/38617/index.m3u8"),
     ("RT Doc HD", "http://", "://rttv.com", "/dvr/rtdru/rtdru1080.m3u8"),
     ("Моя Планета", "http://", "vod.tuva.ru", "/myplanet/index.m3u8"),
-    ("Мосфильм. Золотая коллекция", "http://", "188.190.222.53", "/Mosfilm/index.m3u8"),
     ("Ретро ТВ", "http://", "176.118.197.101", "/Retro/index.m3u8"),
     ("Viju History", "http://", "iptv46.mcx-ix.ru:8077", "/History-HD/index.m3u8"),
 ]
 
-# 2. Каналы, которые скрипт будет автоматически обновлять из 4 источников каждые 30 минут
+# 2. Каналы для автоматического поиска свежих рабочих потоков в 4 источниках
 AUTO_SEARCH_TARGETS = {
+    "мосфильм. золотая коллекция": "Мосфильм. Золотая коллекция",
+    "мосфильм золотая коллекция": "Мосфильм. Золотая коллекция",
     "моя стихия": "Моя стихия",
     "travel+adventure": "Travel+Adventure",
     "travel + adventure": "Travel+Adventure",
@@ -64,6 +65,13 @@ AUTO_SEARCH_TARGETS = {
     "nat geo wild": "Nat Geo Wild",
     "national geographic": "National Geographic",
 }
+
+# Список серверов, которые точно не работают в РФ или уже отключены
+DEAD_HOSTS = (
+    "127.0.0.1", "localhost", "splay.uz", "cinerama.uz",
+    "188.190.222.53", "212.15.51.20", "31.148.48.15",
+    "iptv46.mcx-ix.ru", "ott.tricolor.tv", "peers.tv"
+)
 
 
 def load_config() -> dict:
@@ -76,7 +84,7 @@ def load_config() -> dict:
 
 def clean_name(raw: str) -> str:
     name = (raw or "").strip().strip('"').strip()
-    name = re.sub(r"\s*\([^)]*\)", "", name)  # убираем пометки вроде (VPN) или (+2) для точного сравнения
+    name = re.sub(r"\s*\([^)]*\)", "", name)
     name = re.sub(r"\bHD\b|\bFHD\b|\bSD\b|\b4K\b", "", name, flags=re.IGNORECASE)
     return re.sub(r"\s{2,}", " ", name).strip()
 
@@ -85,8 +93,7 @@ def is_junk_url(url: str) -> bool:
     u = (url or "").strip()
     if not u or not u.startswith(("http://", "https://")):
         return True
-    # Отсеиваем локальные адреса и известные мертвые домены
-    if any(bad in u.lower() for bad in ("127.0.0.1", "localhost", "splay.uz", "cinerama.uz", "ott.tricolor.tv", "peers.tv")):
+    if any(bad in u.lower() for bad in DEAD_HOSTS):
         return True
     return bool(JUNK_URL.match(u))
 
@@ -112,7 +119,6 @@ def http_get(url: str, timeout: int) -> str:
 
 
 def parse_for_my_playlist(text: str) -> list[dict]:
-    """Ищет в источниках только 8 нужных познавательных каналов."""
     items: list[dict] = []
     cur_label: str | None = None
 
@@ -183,21 +189,20 @@ def main():
     timeout_src = int(cfg.get("timeout_sec", 6))
 
     if is_my_playlist:
-        # 1. Добавляем 14 базовых каналов
         for name, proto, host, path in MY_DIRECT_PARTS:
             full_url = f"{proto}{host}{path}"
             if full_url not in seen_urls:
                 seen_urls.add(full_url)
                 final_channels.append({"name": name, "group": "ТВ", "url": full_url})
 
-        # 2. Автоматически ищем свежие потоки для 8 познавательных каналов (максимум 2 ссылки на канал)
+        # Берем до 3 свежих ссылок из источников для Мосфильма и познавательных каналов
         counts: dict[str, int] = {}
         for src_url in sources:
             playlist_data = http_get(src_url, timeout=timeout_src)
             found = parse_for_my_playlist(playlist_data)
             for ch in found:
                 lbl = ch["name"]
-                if ch["url"] not in seen_urls and counts.get(lbl, 0) < 2:
+                if ch["url"] not in seen_urls and counts.get(lbl, 0) < 3:
                     seen_urls.add(ch["url"])
                     counts[lbl] = counts.get(lbl, 0) + 1
                     suffix = f" ({counts[lbl]})" if counts[lbl] > 1 else ""
