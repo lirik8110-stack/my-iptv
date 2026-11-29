@@ -34,10 +34,8 @@ DEFAULT_SOURCES = [
     ("https://", "://githubusercontent.com", "/artem-art998/IPTVru/refs/heads/main/iptv126.m3u"),
 ]
 
-# Только проверенные официальные российские потоки без геоблока и токенов
+# Обновленный персональный список (без Первого и России 1, с добавленными каналами)
 MY_DIRECT_PARTS = [
-    ("Первый канал", "https://", "cdn.1tv.ru", "/dash-live11/streams/1tv/1tv1.m3u8"),
-    ("Россия 1", "https://", "vgtrkregion.cdn.ngenix.net", "/hls/russia_hd/variant.m3u8"),
     ("НТВ", "https://", "cdn.ntv.ru", "/ntv0_hd/tracks-v1a1/playlist.m3u8"),
     ("НТВ (резерв)", "http://", "zabava-htlive.cdn.ngenix.net", "/hls/CH_NTV/variant.m3u8"),
     ("НТВ Хит", "https://", "cdn.ntv.ru", "/th_hit/tracks-v1a1/playlist.m3u8"),
@@ -51,6 +49,15 @@ MY_DIRECT_PARTS = [
     ("Моя Планета", "http://", "vod.tuva.ru", "/myplanet/index.m3u8"),
     ("Мосфильм. Золотая коллекция", "http://", "188.190.222.53", "/Mosfilm/index.m3u8"),
     ("Ретро ТВ", "http://", "176.118.197.101", "/Retro/index.m3u8"),
+    # Добавленные каналы:
+    ("Моя стихия", "http://", "212.15.51.20:8000", "/play/a04z/index.m3u8"),
+    ("Travel+Adventure", "http://", "31.148.48.15:80", "/Travel_Adventure_HD/index.m3u8"),
+    ("Travel Channel", "http://", "iptv46.mcx-ix.ru:8077", "/TravelChannelHD/index.m3u8"),
+    ("Viju History", "http://", "iptv46.mcx-ix.ru:8077", "/History-HD/index.m3u8"),
+    ("Viju Explore", "https://", "stream8.cinerama.uz", "/1045/tracks-v1a1/mono.m3u8"),
+    ("Discovery", "http://", "iptv46.mcx-ix.ru:8077", "/DiscoveryChannelHD/index.m3u8"),
+    ("Nat Geo Wild", "https://", "vod.splay.uz", "/live_splay/original/Nat_Geo_Wild_HD/mono.m3u8"),
+    ("National Geographic", "http://", "iptv46.mcx-ix.ru:8077", "/NationalGeographicHD/index.m3u8"),
 ]
 
 
@@ -119,7 +126,6 @@ def parse_playlist(text: str, cfg: dict) -> list[dict]:
                     cur = None
                     continue
 
-                # Строгое совпадение имени, чтобы не тащить мусор
                 if include_names and ch_lower not in include_names:
                     cur = None
                     continue
@@ -155,7 +161,6 @@ def main():
     seen_names = set()
 
     if is_my_playlist:
-        # Для персонального плейлиста берем ТОЛЬКО чистый список без внешних свалок
         for name, proto, host, path in MY_DIRECT_PARTS:
             full_url = f"{proto}{host}{path}"
             if full_url not in seen_urls:
@@ -166,7 +171,6 @@ def main():
                     "url": full_url,
                 })
     else:
-        # Для общих плейлистов парсим источники и убираем дубли по названиям
         sources = [f"{p}{h}{path}" for p, h, path in DEFAULT_SOURCES]
         timeout_src = int(cfg.get("timeout_sec", 6))
 
