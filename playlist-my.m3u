@@ -2,9 +2,6 @@
 #EXTINF:-1 group-title="ТВ",НТВ
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
 https://cdn.ntv.ru/ntv0_hd/tracks-v1a1/playlist.m3u8
-#EXTINF:-1 group-title="ТВ",НТВ (резерв)
-#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
-http://zabava-htlive.cdn.ngenix.net/hls/CH_NTV/variant.m3u8
 #EXTINF:-1 group-title="ТВ",НТВ Хит
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
 https://cdn.ntv.ru/th_hit/tracks-v1a1/playlist.m3u8
@@ -15,8 +12,7 @@ https://cdn.ntv.ru/th_serial/tracks-v1a1/playlist.m3u8
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
 https://cdn.ntv.ru/unknown_russia/tracks-v1a1/playlist.m3u8
 #EXTINF:-1 group-title="ТВ",Домашний
-#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
-http://zabava-htlive.cdn.ngenix.net/hls/CH_DOMASHNIY/variant.m3u8
+https://flussonic.mkpnet.ru/tv-b515ccce67923f8a/video.m3u8
 #EXTINF:-1 group-title="ТВ",Советское кино
 https://stitch.teletarget.ru/vintera/sovietmovie/index.m3u8
 #EXTINF:-1 group-title="ТВ",Неизвестная планета
@@ -24,20 +20,30 @@ http://stitch.teletarget.ru/api/v1/hls/vintera/neplaneta/index.m3u8
 #EXTINF:-1 group-title="ТВ",Кино 1 International
 https://kino-1.catcast.tv/content/38617/index.m3u8
 #EXTINF:-1 group-title="ТВ",RT Doc HD
-http://://rttv.com/dvr/rtdru/rtdru1080.m3u8
+http://rt-doc.rttv.com/dvr/rtdru/rtdru1080.m3u8
 #EXTINF:-1 group-title="ТВ",Моя Планета
 http://vod.tuva.ru/myplanet/index.m3u8
 #EXTINF:-1 group-title="ТВ",Ретро ТВ
 http://176.118.197.101/Retro/index.m3u8
 #EXTINF:-1 group-title="ТВ",Viju History
 http://iptv46.mcx-ix.ru:8077/History-HD/index.m3u8
-#EXTINF:-1 group-title="ТВ",Viju Explore
-http://91.194.191.241:8081/chid106/tracks-v1a1/mono.m3u8
-#EXTINF:-1 group-title="ТВ",Nat Geo Wild
-http://178.217.72.72/Nat_Geo_Wild_HD/index.m3u8
-#EXTINF:-1 group-title="ТВ",National Geographic
-http://46.8.46.14/National_Geographic/index.m3u8
 #EXTINF:-1 group-title="ТВ",Discovery
-http://178.217.72.72/Discovery_HD/index.m3u8
+http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/20.m3u8
 #EXTINF:-1 group-title="ТВ",Discovery (2)
-http://94.232.127.28:8080/discovery-east/index.m3u8
+http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/39.m3u8
+#EXTINF:-1 group-title="ТВ",Discovery (3)
+http://45.171.64.30:6060/play/a032/index.m3u8
+#EXTINF:-1 group-title="ТВ",Travel Channel
+http://111.59.24.227:8181/tsfile/live/1001_1.m3u8?authid=0&key=txiptv&playlive=1
+#EXTINF:-1 group-title="ТВ",Travel Channel (2)
+http://88.212.15.50/live/test_travel_channel_hd_hevc/playlist.m3u8
+#EXTINF:-1 group-title="ТВ",National Geographic
+https://fl3.moveonjoy.com/National_Geographic/index.m3u8
+#EXTINF:-1 group-title="ТВ",National Geographic (2)
+https://fl3.moveonjoy.com/Nat_Geo_Wild/index.m3u8
+#EXTINF:-1 group-title="ТВ",Travel Channel (3)
+http://88.212.7.14/live/travel_hun/index.m3u8
+#EXTINF:-1 group-title="ТВ",National Geographic (3)
+http://15.204.246.24:8080/NatGeoHD/index.m3u8
+#EXTINF:-1 group-title="ТВ",Мосфильм. Золотая коллекция
+http://178.134.1.158:8081/mosfilm/index.m3u8
