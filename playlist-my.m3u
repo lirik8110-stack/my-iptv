@@ -1,10 +1,4 @@
 #EXTM3U
-#EXTINF:-1 group-title="ТВ",Первый канал
-#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
-https://cdn.1tv.ru/dash-live11/streams/1tv/1tv1.m3u8
-#EXTINF:-1 group-title="ТВ",Россия 1
-#EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
-https://vgtrkregion.cdn.ngenix.net/hls/russia_hd/variant.m3u8
 #EXTINF:-1 group-title="ТВ",НТВ
 #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
 https://cdn.ntv.ru/ntv0_hd/tracks-v1a1/playlist.m3u8
@@ -37,3 +31,19 @@ http://vod.tuva.ru/myplanet/index.m3u8
 http://188.190.222.53/Mosfilm/index.m3u8
 #EXTINF:-1 group-title="ТВ",Ретро ТВ
 http://176.118.197.101/Retro/index.m3u8
+#EXTINF:-1 group-title="ТВ",Моя стихия
+http://212.15.51.20:8000/play/a04z/index.m3u8
+#EXTINF:-1 group-title="ТВ",Travel+Adventure
+http://31.148.48.15:80/Travel_Adventure_HD/index.m3u8
+#EXTINF:-1 group-title="ТВ",Travel Channel
+http://iptv46.mcx-ix.ru:8077/TravelChannelHD/index.m3u8
+#EXTINF:-1 group-title="ТВ",Viju History
+http://iptv46.mcx-ix.ru:8077/History-HD/index.m3u8
+#EXTINF:-1 group-title="ТВ",Viju Explore
+https://stream8.cinerama.uz/1045/tracks-v1a1/mono.m3u8
+#EXTINF:-1 group-title="ТВ",Discovery
+http://iptv46.mcx-ix.ru:8077/DiscoveryChannelHD/index.m3u8
+#EXTINF:-1 group-title="ТВ",Nat Geo Wild
+https://vod.splay.uz/live_splay/original/Nat_Geo_Wild_HD/mono.m3u8
+#EXTINF:-1 group-title="ТВ",National Geographic
+http://iptv46.mcx-ix.ru:8077/NationalGeographicHD/index.m3u8
