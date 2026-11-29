@@ -34,7 +34,7 @@ DEFAULT_SOURCES = [
     ("https://", "://githubusercontent.com", "/artem-art998/IPTVru/refs/heads/main/iptv126.m3u"),
 ]
 
-# Обновленный персональный список (без Первого и России 1, с добавленными каналами)
+# 1. Стабильные базовые каналы (официальные CDN и проверенные потоки)
 MY_DIRECT_PARTS = [
     ("НТВ", "https://", "cdn.ntv.ru", "/ntv0_hd/tracks-v1a1/playlist.m3u8"),
     ("НТВ (резерв)", "http://", "zabava-htlive.cdn.ngenix.net", "/hls/CH_NTV/variant.m3u8"),
@@ -49,16 +49,21 @@ MY_DIRECT_PARTS = [
     ("Моя Планета", "http://", "vod.tuva.ru", "/myplanet/index.m3u8"),
     ("Мосфильм. Золотая коллекция", "http://", "188.190.222.53", "/Mosfilm/index.m3u8"),
     ("Ретро ТВ", "http://", "176.118.197.101", "/Retro/index.m3u8"),
-    # Добавленные каналы:
-    ("Моя стихия", "http://", "212.15.51.20:8000", "/play/a04z/index.m3u8"),
-    ("Travel+Adventure", "http://", "31.148.48.15:80", "/Travel_Adventure_HD/index.m3u8"),
-    ("Travel Channel", "http://", "iptv46.mcx-ix.ru:8077", "/TravelChannelHD/index.m3u8"),
     ("Viju History", "http://", "iptv46.mcx-ix.ru:8077", "/History-HD/index.m3u8"),
-    ("Viju Explore", "https://", "stream8.cinerama.uz", "/1045/tracks-v1a1/mono.m3u8"),
-    ("Discovery", "http://", "iptv46.mcx-ix.ru:8077", "/DiscoveryChannelHD/index.m3u8"),
-    ("Nat Geo Wild", "https://", "vod.splay.uz", "/live_splay/original/Nat_Geo_Wild_HD/mono.m3u8"),
-    ("National Geographic", "http://", "iptv46.mcx-ix.ru:8077", "/NationalGeographicHD/index.m3u8"),
 ]
+
+# 2. Каналы, которые скрипт будет автоматически обновлять из 4 источников каждые 30 минут
+AUTO_SEARCH_TARGETS = {
+    "моя стихия": "Моя стихия",
+    "travel+adventure": "Travel+Adventure",
+    "travel + adventure": "Travel+Adventure",
+    "travel channel": "Travel Channel",
+    "viju explore": "Viju Explore",
+    "discovery": "Discovery",
+    "discovery channel": "Discovery",
+    "nat geo wild": "Nat Geo Wild",
+    "national geographic": "National Geographic",
+}
 
 
 def load_config() -> dict:
@@ -71,12 +76,17 @@ def load_config() -> dict:
 
 def clean_name(raw: str) -> str:
     name = (raw or "").strip().strip('"').strip()
-    return re.sub(r"\s{2,}", " ", name)
+    name = re.sub(r"\s*\([^)]*\)", "", name)  # убираем пометки вроде (VPN) или (+2) для точного сравнения
+    name = re.sub(r"\bHD\b|\bFHD\b|\bSD\b|\b4K\b", "", name, flags=re.IGNORECASE)
+    return re.sub(r"\s{2,}", " ", name).strip()
 
 
 def is_junk_url(url: str) -> bool:
     u = (url or "").strip()
-    if not u or not u.startswith(("http://", "https://", "rtmp://", "rtsp://", "udp://", "rtp://", "mms://")):
+    if not u or not u.startswith(("http://", "https://")):
+        return True
+    # Отсеиваем локальные адреса и известные мертвые домены
+    if any(bad in u.lower() for bad in ("127.0.0.1", "localhost", "splay.uz", "cinerama.uz", "ott.tricolor.tv", "peers.tv")):
         return True
     return bool(JUNK_URL.match(u))
 
@@ -101,14 +111,35 @@ def http_get(url: str, timeout: int) -> str:
         return ""
 
 
-def parse_playlist(text: str, cfg: dict) -> list[dict]:
-    if not text or not text.strip():
-        return []
+def parse_for_my_playlist(text: str) -> list[dict]:
+    """Ищет в источниках только 8 нужных познавательных каналов."""
+    items: list[dict] = []
+    cur_label: str | None = None
 
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        if line.upper().startswith("#EXTINF"):
+            m = EXTINF.match(line)
+            if m:
+                cleaned = clean_name(m.group(3)).lower()
+                cur_label = AUTO_SEARCH_TARGETS.get(cleaned)
+            continue
+        if line.startswith("#"):
+            continue
+
+        if cur_label:
+            if not is_junk_url(line):
+                items.append({"name": cur_label, "group": "ТВ", "url": line})
+            cur_label = None
+
+    return items
+
+
+def parse_general_playlist(text: str, cfg: dict) -> list[dict]:
     include_names = {n.lower().strip() for n in cfg.get("include_names", []) if n.strip()}
     exclude_names = {n.lower().strip() for n in cfg.get("exclude_exact_names", []) if n.strip()}
-    drop_junk = cfg.get("drop_junk_urls", True)
-
     items: list[dict] = []
     cur: dict | None = None
 
@@ -119,35 +150,25 @@ def parse_playlist(text: str, cfg: dict) -> list[dict]:
         if line.upper().startswith("#EXTINF"):
             m = EXTINF.match(line)
             if m:
-                ch_name = clean_name(m.group(3))
-                ch_lower = ch_name.lower()
-
-                if ch_lower in exclude_names:
+                raw_name = (m.group(3) or "").strip()
+                ch_lower = raw_name.lower()
+                if ch_lower in exclude_names or (include_names and ch_lower not in include_names):
                     cur = None
                     continue
-
-                if include_names and ch_lower not in include_names:
-                    cur = None
-                    continue
-
                 attrs = {k.lower(): v for k, v in ATTR.findall(m.group(2))}
                 cur = {
-                    "name": ch_name,
+                    "name": raw_name,
                     "group": cfg.get("force_group") or attrs.get("group-title", "ТВ"),
                     "url": "",
                 }
             continue
         if line.startswith("#"):
             continue
-
         if cur:
-            if drop_junk and is_junk_url(line):
-                cur = None
-                continue
-            cur["url"] = line
-            items.append(cur)
+            if not is_junk_url(line):
+                cur["url"] = line
+                items.append(cur)
             cur = None
-
     return items
 
 
@@ -158,26 +179,38 @@ def main():
 
     final_channels: list[dict] = []
     seen_urls = set()
-    seen_names = set()
+    sources = [f"{p}{h}{path}" for p, h, path in DEFAULT_SOURCES]
+    timeout_src = int(cfg.get("timeout_sec", 6))
 
     if is_my_playlist:
+        # 1. Добавляем 14 базовых каналов
         for name, proto, host, path in MY_DIRECT_PARTS:
             full_url = f"{proto}{host}{path}"
             if full_url not in seen_urls:
                 seen_urls.add(full_url)
-                final_channels.append({
-                    "name": name,
-                    "group": cfg.get("force_group") or "ТВ",
-                    "url": full_url,
-                })
-    else:
-        sources = [f"{p}{h}{path}" for p, h, path in DEFAULT_SOURCES]
-        timeout_src = int(cfg.get("timeout_sec", 6))
+                final_channels.append({"name": name, "group": "ТВ", "url": full_url})
 
+        # 2. Автоматически ищем свежие потоки для 8 познавательных каналов (максимум 2 ссылки на канал)
+        counts: dict[str, int] = {}
         for src_url in sources:
             playlist_data = http_get(src_url, timeout=timeout_src)
-            parsed = parse_playlist(playlist_data, cfg)
-            for ch in parsed:
+            found = parse_for_my_playlist(playlist_data)
+            for ch in found:
+                lbl = ch["name"]
+                if ch["url"] not in seen_urls and counts.get(lbl, 0) < 2:
+                    seen_urls.add(ch["url"])
+                    counts[lbl] = counts.get(lbl, 0) + 1
+                    suffix = f" ({counts[lbl]})" if counts[lbl] > 1 else ""
+                    final_channels.append({
+                        "name": f"{lbl}{suffix}",
+                        "group": "ТВ",
+                        "url": ch["url"],
+                    })
+    else:
+        seen_names = set()
+        for src_url in sources:
+            playlist_data = http_get(src_url, timeout=timeout_src)
+            for ch in parse_general_playlist(playlist_data, cfg):
                 name_key = ch["name"].lower()
                 if ch["url"] not in seen_urls and name_key not in seen_names:
                     seen_urls.add(ch["url"])
@@ -191,7 +224,7 @@ def main():
         f.write("#EXTM3U\n")
         for ch in final_channels:
             f.write(f'#EXTINF:-1 group-title="{ch["group"]}",{ch["name"]}\n')
-            if "ntv.ru" in ch["url"] or "ngenix.net" in ch["url"] or "1tv.ru" in ch["url"]:
+            if "ntv.ru" in ch["url"] or "ngenix.net" in ch["url"]:
                 f.write(f"#EXTVLCOPT:http-user-agent={UA}\n")
             f.write(f'{ch["url"]}\n')
 
