@@ -9,7 +9,9 @@ import re
 import ssl
 import sys
 import time
+import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -18,8 +20,6 @@ OUT = os.environ.get("M3U_OUT") or os.path.join(ROOT, "playlist.m3u")
 STATUS = os.environ.get("M3U_STATUS") or os.path.join(ROOT, "status.txt")
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
-EXTINF = re.compile(r"^#EXTINF:\s*(-?\d+(?:\.\d+)?)\s*(.*?),(.*)$")
-ATTR = re.compile(r'([A-Za-z0-9_.\-]+)="([^"]*)"')
 JUNK_URL = re.compile(
     r"^(?:https?://(?:127\.0\.0\.1|localhost|0\.0\.0\.0|\[?::1\]?)(?::\d+)?(?:/|$)"
     r"|https?://(?:10\.|192\.168\.|172\.(?:1[6-9]|2\d|3)\.)"
@@ -27,18 +27,18 @@ JUNK_URL = re.compile(
     re.IGNORECASE,
 )
 
-# Расширенный список источников (старые + новые живые репозитории для РФ)
 DEFAULT_SOURCES = [
-    ("https://", "raw.githubusercontent.com", "/blackbirdstudiorus/IPTVPlay/main/IPTVPlay.m3u"),
+    ("https://", "://githubusercontent.com", "/blackbirdstudiorus/IPTVPlay/main/IPTVPlay.m3u"),
+    ("https://", "://githubusercontent.com", "/blackbirdstudiorus/IPTVPlay/main/KionPlus.m3u"),
+    ("https://", "karnei4.github.io", "/Films-FREE-Karnei4.m3u"),
+    ("https://", "romaxa55.github.io", "/world_ip_tv/output/index.m3u"),
     ("https://", "spirt007.github.io", "/Tvru/Rus.m3u"),
     ("https://", "ngrch.github.io", "/iptv/ru.m3u"),
-    ("https://", "raw.githubusercontent.com", "/Dimonovich/TV/Dimonovich/FREE/TV"),
-    ("https://", "raw.githubusercontent.com", "/IPTVSHARED/VeronaTV/refs/heads/main/VeronaTV.m3u"),
-    ("https://", "raw.githubusercontent.com", "/artem-art998/IPTVru/refs/heads/main/iptv126.m3u"),
-    ("https://", "satexpresstv.ru", "/apk/setv.m3u"),
+    ("https://", "://githubusercontent.com", "/Dimonovich/TV/Dimonovich/FREE/TV"),
+    ("https://", "://githubusercontent.com", "/IPTVSHARED/VeronaTV/refs/heads/main/VeronaTV.m3u"),
+    ("https://", "://githubusercontent.com", "/artem-art998/IPTVru/refs/heads/main/iptv126.m3u"),
 ]
 
-# Базовые стабильные каналы
 MY_DIRECT_PARTS = [
     ("НТВ", "https://", "cdn.ntv.ru", "/ntv0_hd/tracks-v1a1/playlist.m3u8"),
     ("НТВ (резерв)", "http://", "zabava-htlive.cdn.ngenix.net", "/hls/CH_NTV/variant.m3u8"),
@@ -55,7 +55,6 @@ MY_DIRECT_PARTS = [
     ("Viju History", "http://", "iptv46.mcx-ix.ru:8077", "/History-HD/index.m3u8"),
 ]
 
-# Гибкий поиск по ключевым фразам (находит каналы даже с приписками HD, +2, или на русском)
 SEARCH_KEYWORDS = [
     ("мосфильм", "Мосфильм. Золотая коллекция"),
     ("моя стихия", "Моя стихия"),
@@ -71,7 +70,6 @@ SEARCH_KEYWORDS = [
     ("нэшнл географик", "National Geographic"),
 ]
 
-# Отсекаем только 100% локальные или заведомо заблокированные в РФ узбекские домены
 DEAD_HOSTS = (
     "127.0.0.1", "localhost", "splay.uz", "cinerama.uz",
     "188.190.222.53", "ott.tricolor.tv", "peers.tv"
@@ -86,16 +84,17 @@ def load_config() -> dict:
         return json.loads(content) if content else {}
 
 
-def clean_name(raw: str) -> str:
-    name = (raw or "").strip().strip('"').strip()
-    name = re.sub(r"\s*\([^)]*\)", "", name)
-    name = re.sub(r"\bHD\b|\bFHD\b|\bSD\b|\b4K\b", "", name, flags=re.IGNORECASE)
-    return re.sub(r"\s{2,}", " ", name).strip()
+def extract_channel_name(extinf_line: str) -> str:
+    if "," not in extinf_line:
+        return ""
+    raw = extinf_line.rsplit(",", 1)[-1].strip().strip('"').strip()
+    raw = re.sub(r"\s*\([^)]*\)", "", raw)
+    raw = re.sub(r"\bHD\b|\bFHD\b|\bSD\b|\b4K\b", "", raw, flags=re.IGNORECASE)
+    return re.sub(r"\s{2,}", " ", raw).strip()
 
 
 def match_target_channel(raw_name: str) -> str | None:
-    cleaned = clean_name(raw_name).lower()
-    # Исключаем лишние вариации Discovery (Science, Investigation и др.)
+    cleaned = raw_name.lower()
     if any(skip in cleaned for skip in ("science", "investigation", "id ", "tlc", "animal", "+2", "+4", "+7")):
         return None
     for kw, label in SEARCH_KEYWORDS:
@@ -133,6 +132,20 @@ def http_get(url: str, timeout: int) -> str:
         return ""
 
 
+def check_stream_alive(url: str) -> bool:
+    ctx = ssl.create_default_context()
+    ctx.check_hostname = False
+    ctx.verify_mode = ssl.CERT_NONE
+    try:
+        req = urllib.request.Request(url, method="GET", headers={"User-Agent": UA, "Range": "bytes=0-512"})
+        with urllib.request.urlopen(req, timeout=4, context=ctx) as r:
+            return r.status in (200, 206, 301, 302, 307, 308)
+    except urllib.error.HTTPError as e:
+        return e.code in (403, 451, 405)
+    except Exception:
+        return False
+
+
 def parse_for_my_playlist(text: str) -> list[dict]:
     items: list[dict] = []
     cur_label: str | None = None
@@ -142,9 +155,8 @@ def parse_for_my_playlist(text: str) -> list[dict]:
         if not line:
             continue
         if line.upper().startswith("#EXTINF"):
-            m = EXTINF.match(line)
-            if m:
-                cur_label = match_target_channel(m.group(3))
+            ch_name = extract_channel_name(line)
+            cur_label = match_target_channel(ch_name)
             continue
         if line.startswith("#"):
             continue
@@ -161,34 +173,26 @@ def parse_general_playlist(text: str, cfg: dict) -> list[dict]:
     include_names = {n.lower().strip() for n in cfg.get("include_names", []) if n.strip()}
     exclude_names = {n.lower().strip() for n in cfg.get("exclude_exact_names", []) if n.strip()}
     items: list[dict] = []
-    cur: dict | None = None
+    cur_name: str | None = None
 
     for raw_line in text.splitlines():
         line = raw_line.strip()
         if not line:
             continue
         if line.upper().startswith("#EXTINF"):
-            m = EXTINF.match(line)
-            if m:
-                raw_name = (m.group(3) or "").strip()
-                ch_lower = raw_name.lower()
-                if ch_lower in exclude_names or (include_names and ch_lower not in include_names):
-                    cur = None
-                    continue
-                attrs = {k.lower(): v for k, v in ATTR.findall(m.group(2))}
-                cur = {
-                    "name": raw_name,
-                    "group": cfg.get("force_group") or attrs.get("group-title", "ТВ"),
-                    "url": "",
-                }
+            ch_name = extract_channel_name(line)
+            ch_lower = ch_name.lower()
+            if ch_lower in exclude_names or (include_names and ch_lower not in include_names):
+                cur_name = None
+                continue
+            cur_name = ch_name
             continue
         if line.startswith("#"):
             continue
-        if cur:
+        if cur_name:
             if not is_junk_url(line):
-                cur["url"] = line
-                items.append(cur)
-            cur = None
+                items.append({"name": cur_name, "group": cfg.get("force_group") or "ТВ", "url": line})
+            cur_name = None
     return items
 
 
@@ -209,22 +213,32 @@ def main():
                 seen_urls.add(full_url)
                 final_channels.append({"name": name, "group": "ТВ", "url": full_url})
 
-        # Берем до 3 ссылок из новых и старых источников для Мосфильма и познавательных каналов
-        counts: dict[str, int] = {}
+        candidates: list[dict] = []
         for src_url in sources:
             playlist_data = http_get(src_url, timeout=timeout_src)
-            found = parse_for_my_playlist(playlist_data)
-            for ch in found:
-                lbl = ch["name"]
-                if ch["url"] not in seen_urls and counts.get(lbl, 0) < 3:
+            for ch in parse_for_my_playlist(playlist_data):
+                if ch["url"] not in seen_urls:
                     seen_urls.add(ch["url"])
-                    counts[lbl] = counts.get(lbl, 0) + 1
-                    suffix = f" ({counts[lbl]})" if counts[lbl] > 1 else ""
-                    final_channels.append({
-                        "name": f"{lbl}{suffix}",
-                        "group": "ТВ",
-                        "url": ch["url"],
-                    })
+                    candidates.append(ch)
+
+        if candidates:
+            with ThreadPoolExecutor(max_workers=20) as pool:
+                alive_flags = list(pool.map(lambda c: check_stream_alive(c["url"]), candidates))
+            alive_candidates = [c for c, ok in zip(candidates, alive_flags) if ok]
+        else:
+            alive_candidates = []
+
+        counts: dict[str, int] = {}
+        for ch in alive_candidates:
+            lbl = ch["name"]
+            if counts.get(lbl, 0) < 3:
+                counts[lbl] = counts.get(lbl, 0) + 1
+                suffix = f" ({counts[lbl]})" if counts[lbl] > 1 else ""
+                final_channels.append({
+                    "name": f"{lbl}{suffix}",
+                    "group": "ТВ",
+                    "url": ch["url"],
+                })
     else:
         seen_names = set()
         for src_url in sources:
@@ -243,13 +257,5 @@ def main():
         f.write("#EXTM3U\n")
         for ch in final_channels:
             f.write(f'#EXTINF:-1 group-title="{ch["group"]}",{ch["name"]}\n')
-            if "ntv.ru" in ch["url"] or "ngenix.net" in ch["url"]:
-                f.write(f"#EXTVLCOPT:http-user-agent={UA}\n")
-            f.write(f'{ch["url"]}\n')
-
-    elapsed = round(time.time() - start_time, 2)
-    with open(STATUS, "w", encoding="utf-8") as sf:
-        sf.write(f"STATUS: OK\nUPDATED: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')} UTC\nTOTAL: {len(final_channels)}\nTIME: {elapsed}s\n")
-
 
 
