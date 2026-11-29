@@ -29,6 +29,8 @@ JUNK_URL = re.compile(
 )
 
 
+import base64
+
 def load_config() -> dict:
     if not os.path.exists(CONFIG):
         sys.exit(f"[-] Файл конфига {CONFIG} не найден.")
@@ -36,7 +38,12 @@ def load_config() -> dict:
         content = f.read().strip()
         if not content:
             sys.exit(f"[-] Файл конфига {CONFIG} пуст.")
-        return json.loads(content)
+        data = json.loads(content)
+        if "b64" in data:
+            decoded = base64.b64decode(data["b64"]).decode("utf-8")
+            return json.loads(decoded)
+        return data
+
 
 
 def clean_name(raw: str) -> str:
