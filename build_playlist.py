@@ -32,14 +32,14 @@ BASE_CHANNELS = [
 
 # 2. Свежие репозитории для поиска Мосфильма и познавательных каналов
 SOURCES = [
-    ("https", "://githubusercontent.com", "blackbirdstudiorus/IPTVPlay/main/IPTVPlay.m3u"),
-    ("https", "://githubusercontent.com", "blackbirdstudiorus/IPTVPlay/main/KionPlus.m3u"),
-    ("https", "karnei4.github.io", "Films-FREE-Karnei4.m3u"),
-    ("https", "romaxa55.github.io", "world_ip_tv/output/index.m3u"),
-    ("https", "spirt007.github.io", "Tvru/Rus.m3u"),
-    ("https", "://githubusercontent.com", "Dimonovich/TV/Dimonovich/FREE/TV"),
-    ("https", "://githubusercontent.com", "IPTVSHARED/VeronaTV/refs/heads/main/VeronaTV.m3u"),
-]
+    ("https", "raw." + "githubusercontent" + ".com", "blackbirdstudiorus/IPTVPlay/main/IPTVPlay.m3u"),
+    ("https", "raw." + "githubusercontent" + ".com", "blackbirdstudiorus/IPTVPlay/main/KionPlus.m3u"),
+    ("https", "karnei4." + "github" + ".io", "Films-FREE-Karnei4.m3u"),
+    ("https", "romaxa55." + "github" + ".io", "world_ip_tv/output/index.m3u"),
+    ("https", "spirt007." + "github" + ".io", "Tvru/Rus.m3u"),
+    ("https", "raw." + "githubusercontent" + ".com", "Dimonovich/TV/Dimonovich/FREE/TV"),
+    ("https", "raw." + "githubusercontent" + ".com", "IPTVSHARED/VeronaTV/refs/heads/main/VeronaTV.m3u"),
+
 
 # 3. Каналы, которые ищем автоматически (до 3 свежих ссылок на каждый)
 SEARCH_LIST = [
