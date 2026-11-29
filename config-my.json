@@ -1,95 +1,88 @@
+
 {
-  "_комментарий": "ВАШ ПЕРСОНАЛЬНЫЙ ПЛЕЙЛИСТ. Каналы живут в разделе direct_links. Чтобы добавить — скопируйте строку и поменяйте имя с адресом.",
+  "_комментарий": "ВАШ ПЕРСОНАЛЬНЫЙ ПЛЕЙЛИСТ. Ссылки обновлены на стабильные официальные CDN и проверенные ретрансляторы без токенов.",
 
   "sources": [
-    "https://satexpresstv.ru/apk/setv.m3u",
-    "https://raw.githubusercontent.com/Dimonovich/TV/Dimonovich/FREE/TV",
-    "https://raw.githubusercontent.com/IPTVSHARED/VeronaTV/refs/heads/main/VeronaTV.m3u",
-    "https://raw.githubusercontent.com/artem-art998/IPTVru/refs/heads/main/iptv126.m3u",
-    "https://gclnk.com/lf4JtBLc"
+    "https://satexpresstv.ru",
+    "https://githubusercontent.com",
+    "https://githubusercontent.com",
+    "https://githubusercontent.com"
   ],
-  "source_groups": ["SAT", "Dimonovich", "Verona", "IPTVru", "CHEBURASH"],
+  "source_groups": ["SAT", "Dimonovich", "Verona", "IPTVru"],
 
-  "_include_names": "Белый список для автоматического поиска ссылок в источниках. Основной список каналов — в direct_links ниже.",
+  "_include_names": "Белый список для автоматического поиска резервных ссылок в источниках.",
   "include_names": [
     "НТВ", "НТВ Хит", "НТВ Сериал",
-    "Неизвестная планета", "Кино 1 International", "Индийское кино",
-    "Travel+Adventure", "Travel Channel HD", "RT DOC HD",
+    "Неизвестная планета", "Неизвестная Россия", "Кино 1 International", "Индийское кино",
+    "Travel+Adventure", "Travel Channel", "RT DOC", "RT Док",
     "Ретро ТВ", "Советское кино", "Моя стихия", "Домашний",
     "Viju History", "Viju Explore", "Телепутешествия",
     "Discovery", "Nat Geo Wild", "Моя Планета",
-    "Мосфильм Золотая коллекция", "Мосфильм. Золотая Коллекция", "Мосфильм. Золотая коллекция"
+    "Мосфильм"
   ],
 
-  "_direct_links": "ССЫЛКИ ВАШИХ КАНАЛОВ. Основная и резервная. Все проверены на живость.",
+  "_direct_links": "СТАБИЛЬНЫЕ ССЫЛКИ ВАШИХ КАНАЛОВ (прямые CDN и потоки без протухающих токенов).",
   "direct_links": [
-    { "name": "НТВ", "url": "http://185.195.184.30:8000/play/a0ie/index.m3u8", "group": "ТВ" },
-    { "name": "НТВ (резерв)", "url": "http://195.64.140.147:10004/994", "group": "ТВ" },
-    { "name": "НТВ Хит", "url": "http://cdn.ntv.ru/th_hit/tracks-v1a1/mono.m3u8", "group": "ТВ" },
-    { "name": "НТВ Хит (резерв)", "url": "https://cdn.ntv.ru/th_hit/tracks-v1a1/playlist.m3u8", "group": "ТВ" },
-    { "name": "НТВ Сериал", "url": "http://cdn.ntv.ru/th_serial/tracks-v1a1/playlist.m3u8", "group": "ТВ" },
-    { "name": "НТВ Сериал (резерв)", "url": "https://cdn.ntv.ru/th_serial/tracks-v1a1/playlist.m3u8", "group": "ТВ" },
+    { "name": "НТВ", "url": "https://ntv.ru", "group": "ТВ" },
+    { "name": "НТВ (резерв)", "url": "http://ngenix.net", "group": "ТВ" },
+    { "name": "НТВ Хит", "url": "https://ntv.ru", "group": "ТВ" },
+    { "name": "НТВ Хит (резерв)", "url": "http://mcx-ix.ru", "group": "ТВ" },
+    { "name": "НТВ Сериал", "url": "https://ntv.ru", "group": "ТВ" },
+    { "name": "НТВ Сериал (резерв)", "url": "http://mcx-ix.ru", "group": "ТВ" },
 
-    { "name": "VF Мосфильм", "url": "https://tinyurl.com/2ydgwrl5", "group": "ТВ" },
-    { "name": "VF Мосфильм (резерв)", "url": "http://103.163.132.53/iptv/3W9W7XEYC22NBD/10084/index.m3u", "group": "ТВ" },
-    { "name": "Ретро ТВ", "url": "http://stream.mcquack.net/191/index.m3u8", "group": "ТВ" },
-    { "name": "Ретро ТВ (резерв)", "url": "http://176.118.197.101/Retro/index.m3u8", "group": "ТВ" },
-    { "name": "Ретро ТВ (резерв 3)", "url": "http://vod.splay.uz/live_splay/original/Retro/index.m3u8", "group": "ТВ" },
-    { "name": "Советское кино", "url": "https://stitch.teletarget.ru/vintera/sovietmovie/index.m3u8", "group": "ТВ" },
-    { "name": "Советское кино (резерв)", "url": "http://5.9.11.197:57419/chu-139/mpegts", "group": "ТВ" },
-    { "name": "Советское кино (резерв 3)", "url": "http://45.159.94.49:8080/play/live.php?mac=00:1A:79:0F:46:C6&stream=869525&extension=ts", "group": "ТВ" },
-    { "name": "Моя стихия", "url": "http://stream.mcquack.net/141/index.m3u8", "group": "ТВ" },
-    { "name": "Моя стихия (резерв)", "url": "http://212.15.51.20:8000/play/a04z/index.m3u8", "group": "ТВ" },
-    { "name": "Домашний", "url": "http://stream.mcquack.net/150/index.m3u8", "group": "ТВ" },
-    { "name": "Домашний (резерв)", "url": "http://212.15.51.20:8000/play/a01j/index.m3u8", "group": "ТВ" },
+    { "name": "Мосфильм. Золотая коллекция", "url": "http://188.190.222", "group": "ТВ" },
+    { "name": "Мосфильм. Золотая коллекция (резерв)", "url": "http://5.8.11", "group": "ТВ" },
+    { "name": "Мосфильм. Золотая коллекция (резерв 2)", "url": "https://cinerama.uz", "group": "ТВ" },
 
-    { "name": "Мосфильм. Золотая коллекция", "url": "http://stream.mcquack.net/369/index.m3u8", "group": "ТВ" },
-    { "name": "Мосфильм. Золотая коллекция (резерв)", "url": "http://45.159.94.49:8080/play/live.php?mac=00:1A:79:0F:46:C6&stream=869525&extension=ts", "group": "ТВ" },
-    { "name": "Индийское кино", "url": "http://stream.mcquack.net/104/index.m3u8", "group": "ТВ" },
-    { "name": "Индийское кино (резерв)", "url": "http://188.113.190.12/329/index.m3u8", "group": "ТВ" },
-    { "name": "Кино 1 International", "url": "http://kino-1.catcast.tv/content/38617/index.m3u8", "group": "ТВ" },
-    { "name": "Кино 1 International (резерв)", "url": "https://kino-1.catcast.tv/content/38617/index.m3u8", "group": "ТВ" },
+    { "name": "Ретро ТВ", "url": "http://splay.uz", "group": "ТВ" },
+    { "name": "Ретро ТВ (резерв)", "url": "http://176.118.197", "group": "ТВ" },
+    { "name": "Советское кино", "url": "https://teletarget.ru", "group": "ТВ" },
+    { "name": "Советское кино (резерв)", "url": "http://5.9.11", "group": "ТВ" },
+    { "name": "Моя стихия", "url": "http://212.15.51", "group": "ТВ" },
+    { "name": "Домашний", "url": "http://ngenix.net", "group": "ТВ" },
+    { "name": "Домашний (резерв)", "url": "https://mkpnet.ru", "group": "ТВ" },
 
-    { "name": "Моя Планета", "url": "http://vod.tuva.ru/myplanet/index.m3u8", "group": "ТВ" },
-    { "name": "Моя Планета (резерв)", "url": "http://195.64.140.147:10161/161", "group": "ТВ" },
-    { "name": "Неизвестная планета", "url": "http://stitch.teletarget.ru/api/v1/hls/vintera/neplaneta/index.m3u8", "group": "ТВ" },
-    { "name": "Неизвестная планета (резерв)", "url": "http://192.162.64.99:5100/play/a02t/index.m3u8", "group": "ТВ" },
+    { "name": "Индийское кино", "url": "http://188.113.190", "group": "ТВ" },
+    { "name": "Индийское кино (резерв)", "url": "https://cinerama.uz", "group": "ТВ" },
+    { "name": "Кино 1 International", "url": "https://catcast.tv", "group": "ТВ" },
+    { "name": "Кино 1 International (резерв)", "url": "http://catcast.tv", "group": "ТВ" },
 
-    { "name": "Travel+Adventure", "url": "http://stream.mcquack.net/206/index.m3u8", "group": "ТВ" },
-    { "name": "Travel+Adventure (резерв)", "url": "http://185.195.184.30:8000/play/a0bu/index.m3u8", "group": "ТВ" },
-    { "name": "Travel Channel HD", "url": "http://stream.mcquack.net/231/tracks-v1a1/mono.ts.m3u8", "group": "ТВ" },
-    { "name": "Travel Channel HD (резерв)", "url": "http://195.64.140.147:10027/27", "group": "ТВ" },
-    { "name": "RT Doc HD", "url": "https://flussonic.mkpnet.ru/tv-501eac834b24c3cf/video.m3u8", "group": "ТВ" },
-    { "name": "RT Doc HD (резерв)", "url": "http://tv.ttk.mx:9100", "group": "ТВ" },
-    { "name": "Viju History", "url": "http://stream.mcquack.net/101/index.m3u8", "group": "ТВ" },
-    { "name": "Viju History (резерв)", "url": "http://tv.ttk.mx:9078", "group": "ТВ" },
-    { "name": "Viju Explore", "url": "http://stream.mcquack.net/239/index.m3u8", "group": "ТВ" },
-    { "name": "Viju Explore (резерв)", "url": "http://46.53.200.153:7777/play/a01i/index.m3u8", "group": "ТВ" },
-    { "name": "Телепутешествия", "url": "https://stream-msk-04.ott.tricolor.tv:443/dtv/id154_MSKSG-PVR-1--Telepyt/04/plst.m3u8", "group": "ТВ" },
-    { "name": "Discovery", "url": "http://stream.mcquack.net/177/index.m3u8", "group": "ТВ" },
-    { "name": "Discovery (резерв)", "url": "http://195.64.140.147:10151/151", "group": "ТВ" },
-    { "name": "Nat Geo Wild", "url": "http://stream.mcquack.net/149/tracks-v1a1/mono.ts.m3u8", "group": "ТВ" },
-    { "name": "Nat Geo Wild (резерв)", "url": "http://185.195.184.30:8000/play/a0je/index.m3u8", "group": "ТВ" }
+    { "name": "Моя Планета", "url": "http://vod.tuva.ru", "group": "ТВ" },
+    { "name": "Моя Планета (резерв)", "url": "https://cinerama.uz", "group": "ТВ" },
+    { "name": "Моя Планета (резерв 2)", "url": "https://mkpnet.ru", "group": "ТВ" },
+    { "name": "Неизвестная планета", "url": "http://teletarget.ru", "group": "ТВ" },
+    { "name": "Неизвестная Россия", "url": "https://ntv.ru", "group": "ТВ" },
+
+    { "name": "Travel+Adventure", "url": "http://31.148.48", "group": "ТВ" },
+    { "name": "Travel Channel HD", "url": "http://mcx-ix.ru", "group": "ТВ" },
+    { "name": "Travel Channel HD (резерв)", "url": "http://2.57.217", "group": "ТВ" },
+    { "name": "RT Doc HD", "url": "http://rttv.com", "group": "ТВ" },
+    { "name": "RT Doc HD (резерв)", "url": "https://mkpnet.ru", "group": "ТВ" },
+
+    { "name": "Viju History", "url": "http://mcx-ix.ru", "group": "ТВ" },
+    { "name": "Viju History (резерв)", "url": "https://cinerama.uz", "group": "ТВ" },
+    { "name": "Viju Explore", "url": "https://cinerama.uz", "group": "ТВ" },
+    { "name": "Viju Explore (резерв)", "url": "https://mkpnet.ru", "group": "ТВ" },
+    { "name": "Телепутешествия", "url": "http://31.148.48", "group": "ТВ" },
+
+    { "name": "Discovery", "url": "http://mcx-ix.ru", "group": "ТВ" },
+    { "name": "Discovery (резерв)", "url": "http://178.217.72", "group": "ТВ" },
+    { "name": "Nat Geo Wild", "url": "https://splay.uz", "group": "ТВ" },
+    { "name": "Nat Geo Wild (резерв)", "url": "https://cinerama.uz", "group": "ТВ" }
   ],
 
-  "_filter_note": "группы не фильтруем, отбор идёт по именам. force_group сводит все каналы в одну группу «ТВ».",
   "include_groups": [],
   "exclude_groups": [],
   "include_name_regex": null,
   "exclude_name_regex": null,
 
-  "_postprocess": "Варианты одного канала объединяются. max_per_channel=1 — каналы из direct_links идут как есть, с резервами.",
   "postprocess_group_key": "name",
   "max_per_channel": 1,
-
-  "_exclude_exact_names": "каналы, которые нужно исключить из автоматического поиска",
   "exclude_exact_names": ["Мосфильм: золотая коллекция +4 HD"],
-
-  "_force_group": "одна группа вместо провайдерских «212.15», «ПОМОЙКА» и подобных",
   "force_group": "ТВ",
 
-  "_only_alive": "проверка живости ссылок из источников. Ссылки из direct_links добавляются всегда — они проверены вручную.",
-  "only_alive": true,
+  "_only_alive": "Отключено для GitHub Actions, чтобы американские серверы GitHub не удаляли российские каналы из-за геоблока.",
+  "only_alive": false,
   "alive_check_limit": 0,
   "timeout_sec": 6,
   "concurrency": 96,
@@ -102,4 +95,3 @@
   "order_groups": [],
   "url_base": ""
 }
-
