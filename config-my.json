@@ -1,7 +1,5 @@
 
 {
-  "_комментарий": "ВАШ ПЕРСОНАЛЬНЫЙ ПЛЕЙЛИСТ. Ссылки обновлены на стабильные официальные CDN и проверенные ретрансляторы без токенов.",
-
   "sources": [
     "https://satexpresstv.ru",
     "https://githubusercontent.com",
@@ -10,7 +8,6 @@
   ],
   "source_groups": ["SAT", "Dimonovich", "Verona", "IPTVru"],
 
-  "_include_names": "Белый список для автоматического поиска резервных ссылок в источниках.",
   "include_names": [
     "НТВ", "НТВ Хит", "НТВ Сериал",
     "Неизвестная планета", "Неизвестная Россия", "Кино 1 International", "Индийское кино",
@@ -21,7 +18,6 @@
     "Мосфильм"
   ],
 
-  "_direct_links": "СТАБИЛЬНЫЕ ССЫЛКИ ВАШИХ КАНАЛОВ (прямые CDN и потоки без протухающих токенов).",
   "direct_links": [
     { "name": "НТВ", "url": "https://ntv.ru", "group": "ТВ" },
     { "name": "НТВ (резерв)", "url": "http://ngenix.net", "group": "ТВ" },
@@ -29,11 +25,9 @@
     { "name": "НТВ Хит (резерв)", "url": "http://mcx-ix.ru", "group": "ТВ" },
     { "name": "НТВ Сериал", "url": "https://ntv.ru", "group": "ТВ" },
     { "name": "НТВ Сериал (резерв)", "url": "http://mcx-ix.ru", "group": "ТВ" },
-
     { "name": "Мосфильм. Золотая коллекция", "url": "http://188.190.222", "group": "ТВ" },
     { "name": "Мосфильм. Золотая коллекция (резерв)", "url": "http://5.8.11", "group": "ТВ" },
     { "name": "Мосфильм. Золотая коллекция (резерв 2)", "url": "https://cinerama.uz", "group": "ТВ" },
-
     { "name": "Ретро ТВ", "url": "http://splay.uz", "group": "ТВ" },
     { "name": "Ретро ТВ (резерв)", "url": "http://176.118.197", "group": "ТВ" },
     { "name": "Советское кино", "url": "https://teletarget.ru", "group": "ТВ" },
@@ -41,57 +35,34 @@
     { "name": "Моя стихия", "url": "http://212.15.51", "group": "ТВ" },
     { "name": "Домашний", "url": "http://ngenix.net", "group": "ТВ" },
     { "name": "Домашний (резерв)", "url": "https://mkpnet.ru", "group": "ТВ" },
-
     { "name": "Индийское кино", "url": "http://188.113.190", "group": "ТВ" },
     { "name": "Индийское кино (резерв)", "url": "https://cinerama.uz", "group": "ТВ" },
     { "name": "Кино 1 International", "url": "https://catcast.tv", "group": "ТВ" },
-    { "name": "Кино 1 International (резерв)", "url": "http://catcast.tv", "group": "ТВ" },
-
     { "name": "Моя Планета", "url": "http://vod.tuva.ru", "group": "ТВ" },
     { "name": "Моя Планета (резерв)", "url": "https://cinerama.uz", "group": "ТВ" },
     { "name": "Моя Планета (резерв 2)", "url": "https://mkpnet.ru", "group": "ТВ" },
     { "name": "Неизвестная планета", "url": "http://teletarget.ru", "group": "ТВ" },
     { "name": "Неизвестная Россия", "url": "https://ntv.ru", "group": "ТВ" },
-
     { "name": "Travel+Adventure", "url": "http://31.148.48", "group": "ТВ" },
     { "name": "Travel Channel HD", "url": "http://mcx-ix.ru", "group": "ТВ" },
     { "name": "Travel Channel HD (резерв)", "url": "http://2.57.217", "group": "ТВ" },
     { "name": "RT Doc HD", "url": "http://rttv.com", "group": "ТВ" },
     { "name": "RT Doc HD (резерв)", "url": "https://mkpnet.ru", "group": "ТВ" },
-
     { "name": "Viju History", "url": "http://mcx-ix.ru", "group": "ТВ" },
     { "name": "Viju History (резерв)", "url": "https://cinerama.uz", "group": "ТВ" },
     { "name": "Viju Explore", "url": "https://cinerama.uz", "group": "ТВ" },
     { "name": "Viju Explore (резерв)", "url": "https://mkpnet.ru", "group": "ТВ" },
     { "name": "Телепутешествия", "url": "http://31.148.48", "group": "ТВ" },
-
     { "name": "Discovery", "url": "http://mcx-ix.ru", "group": "ТВ" },
     { "name": "Discovery (резерв)", "url": "http://178.217.72", "group": "ТВ" },
     { "name": "Nat Geo Wild", "url": "https://splay.uz", "group": "ТВ" },
     { "name": "Nat Geo Wild (резерв)", "url": "https://cinerama.uz", "group": "ТВ" }
   ],
 
-  "include_groups": [],
-  "exclude_groups": [],
-  "include_name_regex": null,
-  "exclude_name_regex": null,
-
-  "postprocess_group_key": "name",
-  "max_per_channel": 1,
   "exclude_exact_names": ["Мосфильм: золотая коллекция +4 HD"],
   "force_group": "ТВ",
-
-  "_only_alive": "Отключено для GitHub Actions, чтобы американские серверы GitHub не удаляли российские каналы из-за геоблока.",
   "only_alive": false,
-  "alive_check_limit": 0,
   "timeout_sec": 6,
-  "concurrency": 96,
-
   "drop_junk_urls": true,
-  "quality_sort": false,
-  "min_channels": 5,
-  "max_per_group": 0,
-  "max_total": 0,
-  "order_groups": [],
-  "url_base": ""
+  "min_channels": 5
 }
