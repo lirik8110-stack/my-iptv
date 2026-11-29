@@ -27,14 +27,18 @@ JUNK_URL = re.compile(
     re.IGNORECASE,
 )
 
+# Расширенный список источников (старые + новые живые репозитории для РФ)
 DEFAULT_SOURCES = [
-    ("https://", "://githubusercontent.com", "/Dimonovich/TV/Dimonovich/FREE/TV"),
-    ("https://", "://githubusercontent.com", "/IPTVSHARED/VeronaTV/refs/heads/main/VeronaTV.m3u"),
-    ("https://", "://githubusercontent.com", "/artem-art998/IPTVru/refs/heads/main/iptv126.m3u"),
+    ("https://", "raw.githubusercontent.com", "/blackbirdstudiorus/IPTVPlay/main/IPTVPlay.m3u"),
+    ("https://", "spirt007.github.io", "/Tvru/Rus.m3u"),
+    ("https://", "ngrch.github.io", "/iptv/ru.m3u"),
+    ("https://", "raw.githubusercontent.com", "/Dimonovich/TV/Dimonovich/FREE/TV"),
+    ("https://", "raw.githubusercontent.com", "/IPTVSHARED/VeronaTV/refs/heads/main/VeronaTV.m3u"),
+    ("https://", "raw.githubusercontent.com", "/artem-art998/IPTVru/refs/heads/main/iptv126.m3u"),
     ("https://", "satexpresstv.ru", "/apk/setv.m3u"),
 ]
 
-# 1. Стабильные базовые каналы (официальные CDN)
+# Базовые стабильные каналы
 MY_DIRECT_PARTS = [
     ("НТВ", "https://", "cdn.ntv.ru", "/ntv0_hd/tracks-v1a1/playlist.m3u8"),
     ("НТВ (резерв)", "http://", "zabava-htlive.cdn.ngenix.net", "/hls/CH_NTV/variant.m3u8"),
@@ -51,26 +55,26 @@ MY_DIRECT_PARTS = [
     ("Viju History", "http://", "iptv46.mcx-ix.ru:8077", "/History-HD/index.m3u8"),
 ]
 
-# 2. Каналы для автоматического поиска свежих рабочих потоков в 4 источниках
-AUTO_SEARCH_TARGETS = {
-    "мосфильм. золотая коллекция": "Мосфильм. Золотая коллекция",
-    "мосфильм золотая коллекция": "Мосфильм. Золотая коллекция",
-    "моя стихия": "Моя стихия",
-    "travel+adventure": "Travel+Adventure",
-    "travel + adventure": "Travel+Adventure",
-    "travel channel": "Travel Channel",
-    "viju explore": "Viju Explore",
-    "discovery": "Discovery",
-    "discovery channel": "Discovery",
-    "nat geo wild": "Nat Geo Wild",
-    "national geographic": "National Geographic",
-}
+# Гибкий поиск по ключевым фразам (находит каналы даже с приписками HD, +2, или на русском)
+SEARCH_KEYWORDS = [
+    ("мосфильм", "Мосфильм. Золотая коллекция"),
+    ("моя стихия", "Моя стихия"),
+    ("travel+adventure", "Travel+Adventure"),
+    ("travel + adventure", "Travel+Adventure"),
+    ("travel channel", "Travel Channel"),
+    ("viju explore", "Viju Explore"),
+    ("viju history", "Viju History"),
+    ("discovery", "Discovery"),
+    ("дискавери", "Discovery"),
+    ("nat geo wild", "Nat Geo Wild"),
+    ("national geographic", "National Geographic"),
+    ("нэшнл географик", "National Geographic"),
+]
 
-# Список серверов, которые точно не работают в РФ или уже отключены
+# Отсекаем только 100% локальные или заведомо заблокированные в РФ узбекские домены
 DEAD_HOSTS = (
     "127.0.0.1", "localhost", "splay.uz", "cinerama.uz",
-    "188.190.222.53", "212.15.51.20", "31.148.48.15",
-    "iptv46.mcx-ix.ru", "ott.tricolor.tv", "peers.tv"
+    "188.190.222.53", "ott.tricolor.tv", "peers.tv"
 )
 
 
@@ -87,6 +91,17 @@ def clean_name(raw: str) -> str:
     name = re.sub(r"\s*\([^)]*\)", "", name)
     name = re.sub(r"\bHD\b|\bFHD\b|\bSD\b|\b4K\b", "", name, flags=re.IGNORECASE)
     return re.sub(r"\s{2,}", " ", name).strip()
+
+
+def match_target_channel(raw_name: str) -> str | None:
+    cleaned = clean_name(raw_name).lower()
+    # Исключаем лишние вариации Discovery (Science, Investigation и др.)
+    if any(skip in cleaned for skip in ("science", "investigation", "id ", "tlc", "animal", "+2", "+4", "+7")):
+        return None
+    for kw, label in SEARCH_KEYWORDS:
+        if kw in cleaned:
+            return label
+    return None
 
 
 def is_junk_url(url: str) -> bool:
@@ -129,8 +144,7 @@ def parse_for_my_playlist(text: str) -> list[dict]:
         if line.upper().startswith("#EXTINF"):
             m = EXTINF.match(line)
             if m:
-                cleaned = clean_name(m.group(3)).lower()
-                cur_label = AUTO_SEARCH_TARGETS.get(cleaned)
+                cur_label = match_target_channel(m.group(3))
             continue
         if line.startswith("#"):
             continue
@@ -186,7 +200,7 @@ def main():
     final_channels: list[dict] = []
     seen_urls = set()
     sources = [f"{p}{h}{path}" for p, h, path in DEFAULT_SOURCES]
-    timeout_src = int(cfg.get("timeout_sec", 6))
+    timeout_src = int(cfg.get("timeout_sec", 8))
 
     if is_my_playlist:
         for name, proto, host, path in MY_DIRECT_PARTS:
@@ -195,7 +209,7 @@ def main():
                 seen_urls.add(full_url)
                 final_channels.append({"name": name, "group": "ТВ", "url": full_url})
 
-        # Берем до 3 свежих ссылок из источников для Мосфильма и познавательных каналов
+        # Берем до 3 ссылок из новых и старых источников для Мосфильма и познавательных каналов
         counts: dict[str, int] = {}
         for src_url in sources:
             playlist_data = http_get(src_url, timeout=timeout_src)
@@ -237,10 +251,5 @@ def main():
     with open(STATUS, "w", encoding="utf-8") as sf:
         sf.write(f"STATUS: OK\nUPDATED: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S')} UTC\nTOTAL: {len(final_channels)}\nTIME: {elapsed}s\n")
 
-    print(f"[+] Готово! Сохранено каналов: {len(final_channels)}")
-
-
-if __name__ == "__main__":
-    main()
 
 
