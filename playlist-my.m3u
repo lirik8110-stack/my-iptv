@@ -31,19 +31,17 @@ http://vod.tuva.ru/myplanet/index.m3u8
 http://188.190.222.53/Mosfilm/index.m3u8
 #EXTINF:-1 group-title="ТВ",Ретро ТВ
 http://176.118.197.101/Retro/index.m3u8
-#EXTINF:-1 group-title="ТВ",Моя стихия
-http://212.15.51.20:8000/play/a04z/index.m3u8
-#EXTINF:-1 group-title="ТВ",Travel+Adventure
-http://31.148.48.15:80/Travel_Adventure_HD/index.m3u8
-#EXTINF:-1 group-title="ТВ",Travel Channel
-http://iptv46.mcx-ix.ru:8077/TravelChannelHD/index.m3u8
 #EXTINF:-1 group-title="ТВ",Viju History
 http://iptv46.mcx-ix.ru:8077/History-HD/index.m3u8
 #EXTINF:-1 group-title="ТВ",Viju Explore
-https://stream8.cinerama.uz/1045/tracks-v1a1/mono.m3u8
-#EXTINF:-1 group-title="ТВ",Discovery
-http://iptv46.mcx-ix.ru:8077/DiscoveryChannelHD/index.m3u8
+http://91.194.191.241:8081/chid106/tracks-v1a1/mono.m3u8
 #EXTINF:-1 group-title="ТВ",Nat Geo Wild
-https://vod.splay.uz/live_splay/original/Nat_Geo_Wild_HD/mono.m3u8
+http://178.217.72.72/Nat_Geo_Wild_HD/index.m3u8
 #EXTINF:-1 group-title="ТВ",National Geographic
-http://iptv46.mcx-ix.ru:8077/NationalGeographicHD/index.m3u8
+http://46.8.46.14/National_Geographic/index.m3u8
+#EXTINF:-1 group-title="ТВ",Discovery
+http://178.217.72.72/Discovery_HD/index.m3u8
+#EXTINF:-1 group-title="ТВ",Discovery (2)
+http://94.232.127.28:8080/discovery-east/index.m3u8
+#EXTINF:-1 group-title="ТВ",Travel Channel
+http://iptv46.mcx-ix.ru:8077/TravelChannelHD/index.m3u8
