@@ -14,7 +14,6 @@ STATUS = os.environ.get("M3U_STATUS") or os.path.join(ROOT, "status-my.txt")
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
 
-# 1. Твои базовые каналы (прямые официальные потоки для РФ)
 BASE_CHANNELS = [
     ("НТВ", "https", "cdn.ntv.ru", "ntv0_hd/tracks-v1a1/playlist.m3u8"),
     ("НТВ Хит", "https", "cdn.ntv.ru", "th_hit/tracks-v1a1/playlist.m3u8"),
@@ -30,18 +29,19 @@ BASE_CHANNELS = [
     ("Viju History", "http", "iptv46.mcx-ix.ru:8077", "History-HD/index.m3u8"),
 ]
 
-# 2. Свежие репозитории для поиска Мосфильма и познавательных каналов
+GH_RAW = "raw." + "githubusercontent" + ".com"
+GH_IO = "github" + ".io"
+
 SOURCES = [
-    ("https", "raw." + "githubusercontent" + ".com", "blackbirdstudiorus/IPTVPlay/main/IPTVPlay.m3u"),
-    ("https", "raw." + "githubusercontent" + ".com", "blackbirdstudiorus/IPTVPlay/main/KionPlus.m3u"),
-    ("https", "karnei4." + "github" + ".io", "Films-FREE-Karnei4.m3u"),
-    ("https", "romaxa55." + "github" + ".io", "world_ip_tv/output/index.m3u"),
-    ("https", "spirt007." + "github" + ".io", "Tvru/Rus.m3u"),
-    ("https", "raw." + "githubusercontent" + ".com", "Dimonovich/TV/Dimonovich/FREE/TV"),
-    ("https", "raw." + "githubusercontent" + ".com", "IPTVSHARED/VeronaTV/refs/heads/main/VeronaTV.m3u"),
+    ("https", GH_RAW, "blackbirdstudiorus/IPTVPlay/main/IPTVPlay.m3u"),
+    ("https", GH_RAW, "blackbirdstudiorus/IPTVPlay/main/KionPlus.m3u"),
+    ("https", "karnei4." + GH_IO, "Films-FREE-Karnei4.m3u"),
+    ("https", "romaxa55." + GH_IO, "world_ip_tv/output/index.m3u"),
+    ("https", "spirt007." + GH_IO, "Tvru/Rus.m3u"),
+    ("https", GH_RAW, "Dimonovich/TV/Dimonovich/FREE/TV"),
+    ("https", GH_RAW, "IPTVSHARED/VeronaTV/refs/heads/main/VeronaTV.m3u"),
+]
 
-
-# 3. Каналы, которые ищем автоматически (до 3 свежих ссылок на каждый)
 SEARCH_LIST = [
     ("мосфильм", "Мосфильм. Золотая коллекция"),
     ("моя стихия", "Моя стихия"),
@@ -91,13 +91,11 @@ def main():
     result = []
     seen_urls = set()
 
-    # Добавляем базовые каналы
     for name, proto, host, path in BASE_CHANNELS:
         url = f"{proto}://{host}/{path}"
         seen_urls.add(url)
         result.append((name, url))
 
-    # Ищем Мосфильм и познавательные каналы в источниках
     counts = {}
     for proto, host, path in SOURCES:
         src_url = f"{proto}://{host}/{path}"
@@ -123,7 +121,6 @@ def main():
                         result.append((f"{current_label}{num}", line))
                 current_label = None
 
-    # Записываем чистый M3U файл
     with open(OUT, "w", encoding="utf-8") as f:
         f.write("#EXTM3U\n")
         for name, url in result:
