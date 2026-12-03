@@ -2,5 +2,5 @@
   "timeout_sec": 8,
   "check_streams": true,
   "max_per_channel": 4,
-  "epg_url": "http://it999.ru"
+  "epg_url": "http://epg.one"
 }
