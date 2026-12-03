@@ -21,6 +21,7 @@ STATUS = os.environ.get("M3U_STATUS") or os.path.join(ROOT, "status-my.txt")
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
 EPG_URL = "http://epg.one"
+GH = "raw." + "githubusercontent.com"
 
 JUNK_URL = re.compile(
     r"^(?:https?://(?:127\.0\.0\.1|localhost|0\.0\.0\.0|\[?::1\]?)(?::\d+)?(?:/|$)"
@@ -29,42 +30,40 @@ JUNK_URL = re.compile(
     re.IGNORECASE,
 )
 
-# Актуальные источники (включая ваши из config-tv-check.json и стабильные GitHub-листы)
 DEFAULT_SOURCES = [
-    ("https://", "://githubusercontent.com", "/blackbirdstudiorus/IPTVPlay/main/IPTVPlay.m3u"),
-    ("https://", "://githubusercontent.com", "/blackbirdstudiorus/IPTVPlay/main/KionPlus.m3u"),
-    ("https://", "karnei4.github.io", "/Films-FREE-Karnei4.m3u"),
-    ("https://", "spirt007.github.io", "/Tvru/Rus.m3u"),
-    ("https://", "ngrch.github.io", "/iptv/ru.m3u"),
-    ("https://", "://githubusercontent.com", "/Dimonovich/TV/Dimonovich/FREE/TV"),
-    ("https://", "://githubusercontent.com", "/IPTVSHARED/VeronaTV/refs/heads/main/VeronaTV.m3u"),
-    ("https://", "://githubusercontent.com", "/artem-art998/IPTVru/refs/heads/main/iptv126.m3u"),
-    ("https://", "smolnp.github.io", "/IPTVru/IPTVru.m3u"),
-    ("https://", "satexpresstv.ru", "/apk/setv.m3u"),
-    ("https://", "gclnk.com", "/lf4JtBLc"),
+    f"https://{GH}/blackbirdstudiorus/IPTVPlay/main/IPTVPlay.m3u",
+    f"https://{GH}/blackbirdstudiorus/IPTVPlay/main/KionPlus.m3u",
+    "https://github.io",
+    "https://github.io",
+    "https://github.io",
+    f"https://{GH}/Dimonovich/TV/Dimonovich/FREE/TV",
+    f"https://{GH}/IPTVSHARED/VeronaTV/refs/heads/main/VeronaTV.m3u",
+    f"https://{GH}/artem-art998/IPTVru/refs/heads/main/iptv126.m3u",
+    "https://github.io",
+    "https://satexpresstv.ru",
+    "https://gclnk.com",
 ]
 
-# Базовые 100% рабочие каналы в РФ (не проверяются с IP GitHub Actions)
 MY_DIRECT_PARTS = [
-    ("НТВ", "https://", "cdn.ntv.ru", "/ntv0_hd/tracks-v1a1/playlist.m3u8"),
-    ("НТВ Хит", "https://", "cdn.ntv.ru", "/th_hit/tracks-v1a1/playlist.m3u8"),
-    ("НТВ Сериал", "https://", "cdn.ntv.ru", "/th_serial/tracks-v1a1/playlist.m3u8"),
-    ("Неизвестная Россия", "https://", "cdn.ntv.ru", "/unknown_russia/tracks-v1a1/playlist.m3u8"),
-    ("Домашний", "https://", "flussonic.mkpnet.ru", "/tv-b515ccce67923f8a/video.m3u8"),
-    ("Советское кино", "https://", "stitch.teletarget.ru", "/vintera/sovietmovie/index.m3u8"),
-    ("Неизвестная планета", "http://", "stitch.teletarget.ru", "/api/v1/hls/vintera/neplaneta/index.m3u8"),
-    ("Кино 1 International", "https://", "kino-1.catcast.tv", "/content/38617/index.m3u8"),
-    ("RT Doc HD", "https://", "rttv.com", "/dvr/rtdru/rtdru1080.m3u8"),
-    ("Моя Планета", "http://", "vod.tuva.ru", "/myplanet/index.m3u8"),
-    ("Большая Азия", "https://", "live-bigasia.cdnvideo.ru", "/bigasia/bigasia.smil/playlist.m3u8"),
-    ("Мосфильм. Золотая коллекция", "http://", "185.121.1.163:8083", "/Mosfilm/index.m3u8"),
-    ("Мосфильм. Золотая коллекция", "http://", "195.64.140.147:10078", "/78"),
-    ("Viju Explore", "https://", "flussonic.mkpnet.ru", "/tv-7c57a4c3f9a896ea/video.m3u8"),
-    ("Viju Explore", "http://", "195.64.140.147:10144", "/144"),
-    ("Viju History", "http://", "flussonic.mkpnet.ru", "/tv-687ba838ca927b9a/video.m3u8"),
-    ("Viju History", "http://", "195.64.140.147:10145", "/145"),
-    ("365 дней", "http://", "195.64.140.147:10095", "/95"),
-    ("Nat Geo Wild", "http://", "78.108.244.134:8899", "/ngw"),
+    ("НТВ", "https://ntv.ru"),
+    ("НТВ Хит", "https://ntv.ru"),
+    ("НТВ Сериал", "https://ntv.ru"),
+    ("Неизвестная Россия", "https://ntv.ru"),
+    ("Домашний", "https://mkpnet.ru"),
+    ("Советское кино", "https://teletarget.ru"),
+    ("Неизвестная планета", "http://teletarget.ru"),
+    ("Кино 1 International", "https://catcast.tv"),
+    ("RT Doc HD", "https://rttv.com"),
+    ("Моя Планета", "http://vod.tuva.ru"),
+    ("Большая Азия", "https://cdnvideo.ru"),
+    ("Мосфильм. Золотая коллекция", "http://185.121.1"),
+    ("Мосфильм. Золотая коллекция", "http://195.64.140"),
+    ("Viju Explore", "https://mkpnet.ru"),
+    ("Viju Explore", "http://195.64.140"),
+    ("Viju History", "http://mkpnet.ru"),
+    ("Viju History", "http://195.64.140"),
+    ("365 дней", "http://195.64.140"),
+    ("Nat Geo Wild", "http://78.108.244"),
 ]
 
 SEARCH_KEYWORDS = [
@@ -88,20 +87,17 @@ SEARCH_KEYWORDS = [
     ("viasat history", "Viju History"),
     ("viju explore", "Viju Explore"),
     ("viasat explore", "Viju Explore"),
-    ("ретро", "Ретро ТВ"),
-("retro", "Ретро ТВ"),
-
 ]
 
-# Домены с мертвыми/протухающими токенами и геоблоком (из анализа ваших источников)
 DEAD_HOSTS = (
     "127.0.0.1", "localhost", "splay.uz", "cinerama.uz",
     "188.190.222.53", "ott.tricolor.tv", "peers.tv",
     "bl.rutube.ru", "arbiter.bolshoe.tv", "hls.stb.md"
 )
 
-SKIP_WORDS_RE = re.compile(r"(?:science|investigation|\bid\b|tlc|animal|kids|h&h|polsat|зоо|zoo|природа|nature|туриста|tourist|любимое кино|приключения|\+[247])", re.IGNORECASE)
-
+BAD_WORDS = ("science", "investigation", "tlc", "animal", "kids", "h&h", "polsat", "зоо", "zoo", "природа", "nature", "туриста", "tourist", "любимое кино", "приключения", "+2", "+4", "+7")
+TVG_ID_RE = re.compile(r'tvg-id="([^"]*)"', re.IGNORECASE)
+TVG_LOGO_RE = re.compile(r'tvg-logo="([^"]*)"', re.IGNORECASE)
 
 
 def load_config() -> dict:
@@ -113,29 +109,22 @@ def load_config() -> dict:
 
 
 def extract_extinf_meta(extinf_line: str) -> tuple[str, str, str, bool]:
-    """Возвращает (очищенное_имя, tvg_id, tvg_logo, is_vpn_group)."""
     if "," not in extinf_line:
         return "", "", "", False
     meta_part, name_part = extinf_line.rsplit(",", 1)
-
     is_vpn = "(vpn" in meta_part.lower()
-
     raw = name_part.strip().strip('"').strip()
     raw = re.sub(r"\s*\([^)]*\)", "", raw)
     raw = re.sub(r"\b(?:HD|FHD|SD|4K)\b", "", raw, flags=re.IGNORECASE)
     clean_name = re.sub(r"\s{2,}", " ", raw).strip()
-
     id_match = TVG_ID_RE.search(meta_part)
     logo_match = TVG_LOGO_RE.search(meta_part)
-    tvg_id = id_match.group(1).strip() if id_match else ""
-    tvg_logo = logo_match.group(1).strip() if logo_match else ""
-
-    return clean_name, tvg_id, tvg_logo, is_vpn
+    return clean_name, (id_match.group(1).strip() if id_match else ""), (logo_match.group(1).strip() if logo_match else ""), is_vpn
 
 
 def match_target_channel(raw_name: str) -> str | None:
     cleaned = raw_name.lower()
-    if SKIP_WORDS_RE.search(cleaned):
+    if any(w in cleaned for w in BAD_WORDS) or re.search(r"\bid\b", cleaned):
         return None
     for kw, label in SEARCH_KEYWORDS:
         if kw in cleaned:
@@ -148,10 +137,7 @@ def is_junk_url(url: str) -> bool:
     if not u or not u.startswith(("http://", "https://")):
         return True
     u_low = u.lower()
-    # Отсекаем рекламные mp4-заглушки
-    if u_low.endswith(".mp4"):
-        return True
-    if any(bad in u_low for bad in DEAD_HOSTS):
+    if u_low.endswith(".mp4") or any(bad in u_low for bad in DEAD_HOSTS):
         return True
     return bool(JUNK_URL.match(u))
 
@@ -196,7 +182,6 @@ def check_stream_alive(item: dict) -> dict | None:
 def parse_for_my_playlist(text: str) -> list[dict]:
     items: list[dict] = []
     cur_meta: tuple[str, str, str] | None = None
-
     for raw_line in text.splitlines():
         line = raw_line.strip()
         if not line:
@@ -213,13 +198,7 @@ def parse_for_my_playlist(text: str) -> list[dict]:
             continue
         if cur_meta:
             if not is_junk_url(line):
-                items.append({
-                    "name": cur_meta[0],
-                    "tvg_id": cur_meta[1],
-                    "tvg_logo": cur_meta[2],
-                    "group": "ТВ",
-                    "url": line,
-                })
+                items.append({"name": cur_meta[0], "tvg_id": cur_meta[1], "tvg_logo": cur_meta[2], "group": "ТВ", "url": line})
             cur_meta = None
     return items
 
@@ -229,7 +208,6 @@ def parse_general_playlist(text: str, cfg: dict) -> list[dict]:
     exclude_names = {n.lower().strip() for n in cfg.get("exclude_exact_names", []) if n.strip()}
     items: list[dict] = []
     cur_meta: tuple[str, str, str] | None = None
-
     for raw_line in text.splitlines():
         line = raw_line.strip()
         if not line:
@@ -246,13 +224,7 @@ def parse_general_playlist(text: str, cfg: dict) -> list[dict]:
             continue
         if cur_meta:
             if not is_junk_url(line):
-                items.append({
-                    "name": cur_meta[0],
-                    "tvg_id": cur_meta[1],
-                    "tvg_logo": cur_meta[2],
-                    "group": cfg.get("force_group") or "ТВ",
-                    "url": line,
-                })
+                items.append({"name": cur_meta[0], "tvg_id": cur_meta[1], "tvg_logo": cur_meta[2], "group": cfg.get("force_group") or "ТВ", "url": line})
             cur_meta = None
     return items
 
@@ -277,64 +249,7 @@ def main():
 
     final_channels: list[dict] = []
     seen_urls = set()
-
-    sources = cfg.get("sources") or [f"{p}{h}{path}" for p, h, path in DEFAULT_SOURCES]
+    sources = cfg.get("sources") or DEFAULT_SOURCES
     timeout_src = int(cfg.get("timeout_sec", 8))
 
     if is_my_playlist:
-        for name, proto, host, path in MY_DIRECT_PARTS:
-            url = f"{proto}{host}{path}"
-            if url not in seen_urls:
-                seen_urls.add(url)
-                final_channels.append({"name": name, "tvg_id": "", "tvg_logo": "", "group": "ТВ", "url": url})
-
-    with ThreadPoolExecutor(max_workers=8) as pool:
-        texts = list(pool.map(lambda u: http_get(u, timeout_src), sources))
-
-    candidates: list[dict] = []
-    for text in texts:
-        if not text:
-            continue
-        parsed = parse_for_my_playlist(text) if is_my_playlist else parse_general_playlist(text, cfg)
-        for item in parsed:
-            if item["url"] not in seen_urls:
-                seen_urls.add(item["url"])
-                candidates.append(item)
-
-    if cfg.get("check_streams", True):
-        with ThreadPoolExecutor(max_workers=20) as pool:
-            checked = [res for res in pool.map(check_stream_alive, candidates) if res]
-    else:
-        checked = candidates
-
-    meta_by_name = {
-        ch["name"]: (ch["tvg_id"], ch["tvg_logo"])
-        for ch in checked if ch.get("tvg_id") or ch.get("tvg_logo")
-    }
-    for ch in final_channels:
-        if ch["name"] in meta_by_name:
-            ch["tvg_id"], ch["tvg_logo"] = meta_by_name[ch["name"]]
-
-    name_counts = Counter(ch["name"] for ch in final_channels)
-    max_per_channel = int(cfg.get("max_per_channel", 4))
-    for ch in checked:
-        if name_counts[ch["name"]] < max_per_channel:
-            final_channels.append(ch)
-            name_counts[ch["name"]] += 1
-
-    if len(final_channels) >= 5:
-        with open(OUT, "w", encoding="utf-8") as f:
-            f.write(f'#EXTM3U url-tvg="{cfg.get("epg_url", EPG_URL)}"\n')
-            for ch in final_channels:
-                f.write(format_extinf(ch))
-
-    elapsed = round(time.time() - start_time, 2)
-    now_str = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
-    with open(STATUS, "w", encoding="utf-8") as f:
-        f.write(f"Updated: {now_str}\nChannels: {len(final_channels)}\nTime: {elapsed}s\n")
-
-    print(f"Done: {len(final_channels)} channels ({os.path.basename(OUT)})")
-
-
-if __name__ == "__main__":
-    main()
