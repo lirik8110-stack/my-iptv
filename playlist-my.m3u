@@ -25,32 +25,8 @@ https://rttv.com/dvr/rtdru/rtdru1080.m3u8
 http://vod.tuva.ru/myplanet/index.m3u8
 #EXTINF:-1 group-title="ТВ",Ретро ТВ
 http://176.118.197.101/Retro/index.m3u8
-#EXTINF:-1 tvg-logo="https://tavrida-telecom.ru/wp-content/uploads/2025/02/42.png" group-title="ТВ",Мосфильм. Золотая коллекция
-http://5.8.11.96:8099/mosfilmhd/index.m3u8
-#EXTINF:-1 tvg-logo="https://tavrida-telecom.ru/wp-content/uploads/2025/02/42.png" group-title="ТВ",Мосфильм. Золотая коллекция
-http://178.134.1.158:8081/mosfilm/index.m3u8
-#EXTINF:-1 group-title="ТВ",Nat Geo Wild
-http://178.217.72.72/Nat_Geo_Wild_HD/index.m3u8
-#EXTINF:-1 group-title="ТВ",Nat Geo Wild
-http://91.194.191.241:8081/chid112/tracks-v1a1/mono.m3u8
-#EXTINF:-1 tvg-id="NationalGeographicWild.ru@HD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/National_Geographic_Wild_logo.svg/960px-National_Geographic_Wild_logo.svg.png" group-title="ТВ",National Geographic
-http://178.217.72.72/National_Geographic_HD/index.m3u8
-#EXTINF:-1 tvg-id="NationalGeographicWild.ru@HD" tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/National_Geographic_Wild_logo.svg/960px-National_Geographic_Wild_logo.svg.png" group-title="ТВ",National Geographic
-http://46.8.46.14/National_Geographic/index.m3u8
-#EXTINF:-1 tvg-logo="http://181.119.215.61:8000/playlist/tvg-logo/a0kp.png" group-title="ТВ",Discovery
-http://178.217.72.72/Discovery_HD/index.m3u8
-#EXTINF:-1 tvg-logo="http://181.119.215.61:8000/playlist/tvg-logo/a0kp.png" group-title="ТВ",Discovery
-http://iptv46.mcx-ix.ru:8077/DiscoveryChannelHD/index.m3u8
-#EXTINF:-1 group-title="ТВ",Телепутешествия
-http://31.148.48.15/Teleputeshestviya/index.m3u8
 #EXTINF:-1 tvg-logo="https://tavrida-telecom.ru/wp-content/uploads/2025/02/89.png" group-title="ТВ",Большая Азия
 https://live-bigasia.cdnvideo.ru/bigasia/bigasia.smil/playlist.m3u8
-#EXTINF:-1 tvg-id="365daysTV.ru@SD" tvg-logo="https://i.imgur.com/NfnAiTR.png" group-title="ТВ",365 дней
-http://45.11.139.43:8555/365dney/index.m3u8
-#EXTINF:-1 tvg-id="history-viasat-en" group-title="ТВ",Viju History
-http://iptv46.mcx-ix.ru:8077/History-HD/index.m3u8
-#EXTINF:-1 tvg-id="history-viasat-en" group-title="ТВ",Viju History
-http://91.194.191.241:8081/chid105/tracks-v1a1/mono.m3u8
 #EXTINF:-1 group-title="ТВ",Мосфильм. Золотая коллекция
 http://176.222.190.76/btv/SWM/mosfilm/mosfilm.m3u8
 #EXTINF:-1 tvg-id="mosfilm" group-title="ТВ",Мосфильм. Золотая коллекция
@@ -83,6 +59,8 @@ https://okkotv-live.cdnvideo.ru/channel/Viasat_Explore_HD/1080p.m3u8
 https://okkotv-live.cdnvideo.ru/channel/Viasat_History_ad_HD/480p.m3u8
 #EXTINF:-1 group-title="ТВ",Viju History
 https://okkotv-live.cdnvideo.ru/channel/Viasat_History_ad_HD/720p.m3u8
+#EXTINF:-1 tvg-id="viasat-history" group-title="ТВ",Viju History
+https://okkotv-live.cdnvideo.ru/channel/Viasat_History_ad_HD/1080p.m3u8
 #EXTINF:-1 group-title="ТВ",Большая Азия
 https://live-bigasia.cdnvideo.ru/bigasia/bigasia.smil/tracks-v2a1/mono.m3u8
 #EXTINF:-1 group-title="ТВ",Большая Азия
@@ -91,17 +69,39 @@ https://live-bigasia.cdnvideo.ru/bigasia/bigasia.smil/tracks-v1a1/mono.m3u8
 http://188.143.128.22:30001/play/p199
 #EXTINF:-1 group-title="ТВ",Телепутешествия
 http://185.23.80.26:8080/lb/Teleputeshestviya/index.m3u8
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/2019_Discovery_logo.svg/960px-2019_Discovery_logo.svg.png" group-title="ТВ",Discovery
+http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/20.m3u8
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/9/90/Discovery_H%26H_Logo_2022.webp/960px-Discovery_H%26H_Logo_2022.webp.png" group-title="ТВ",Discovery
+http://45.184.109.10/live/69393EAE6ADBC65A68F942022362A202/39.m3u8
 #EXTINF:-1 tvg-logo="https://images-0.rakuten.tv/storage/global-live-channel/translation/artwork/1f51bd5f-5c9a-486d-8720-800de7f73129-width200-quality90.jpeg" group-title="ТВ",Viju Explore
 https://da9c49fa.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLXBsX1ZpYXNhdEV4cGxvcmVfSExT/playlist.m3u8
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Natgeologo.svg/512px-Natgeologo.svg.png" group-title="ТВ",National Geographic
+https://fl3.moveonjoy.com/National_Geographic/index.m3u8
+#EXTINF:-1 tvg-logo="https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/National_Geographic_Wild_logo.svg/512px-National_Geographic_Wild_logo.svg.png" group-title="ТВ",National Geographic
+https://fl3.moveonjoy.com/Nat_Geo_Wild/index.m3u8
+#EXTINF:-1 tvg-logo="https://i.imgur.com/X16UGUf.png" group-title="ТВ",Viju History
+http://185.227.34.179:8080/polsat-viasat-history-hd/index.m3u8
 #EXTINF:-1 tvg-logo="https://i.imgur.com/vruuPKF.png" group-title="ТВ",Большая Азия
 http://live-bigasia.cdnvideo.ru/bigasia/bigasia.smil/playlist.m3u8
+#EXTINF:-1 tvg-id="mosfilm" tvg-logo="https://iptvx.one/picons/mosfilm.png" group-title="ТВ",Мосфильм. Золотая коллекция
+http://178.134.1.158:8081/mosfilm/index.m3u8
+#EXTINF:-1 tvg-id="mosfilm" tvg-logo="https://ngrch.github.io/iptv/logos/mosfilm.png" group-title="ТВ",Мосфильм. Золотая коллекция
+http://185.121.1.163:8083/Mosfilm/index.m3u8
 #EXTINF:-1 group-title="ТВ",365 дней
 http://195.64.140.147:10095/95
+#EXTINF:-1 group-title="ТВ",365 дней
+http://45.11.139.43:8555/365dney/index.m3u8
 #EXTINF:-1 group-title="ТВ",Travel+Adventure
 http://45.145.32.13:20440/travel_adventure/index.m3u8?token=test
+#EXTINF:-1 group-title="ТВ",Nat Geo Wild
+http://185.164.82.18:9010/ykMHqK_NatGeoWild
 #EXTINF:-1 group-title="ТВ",Travel+Adventure
 http://31.148.48.15:80/Travel_Adventure_HD/index.m3u8
 #EXTINF:-1 group-title="ТВ",Телепутешествия
 http://31.148.48.15:80/Teleputeshestviya/index.m3u8
+#EXTINF:-1 group-title="ТВ",Nat Geo Wild
+http://78.108.244.134:8899/ngw
 #EXTINF:-1 tvg-id="365daysTV.ru@SD" tvg-logo="https://i.imgur.com/NfnAiTR.png" group-title="ТВ",365 дней
 http://stream.mcquack.net/70/index.m3u8
+#EXTINF:-1 tvg-id="Teleputeshestviya.ru@SD" tvg-logo="https://i.imgur.com/eXJm1n3.png" group-title="ТВ",Телепутешествия
+http://31.148.48.15/Teleputeshestviya/index.m3u8
