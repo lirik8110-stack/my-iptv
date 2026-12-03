@@ -41,6 +41,10 @@ http://195.64.140.147:10145/145
 http://195.64.140.147:10095/95
 #EXTINF:-1 group-title="ТВ",Nat Geo Wild
 http://78.108.244.134:8899/ngw
+#EXTINF:-1 group-title="ТВ",Travel+Adventure
+http://195.64.140.147:10136/136
+#EXTINF:-1 group-title="ТВ",Travel Channel
+http://195.64.140.147:10137/137
 #EXTINF:-1 group-title="ТВ",National Geographic
 http://45.159.74.13:80/NationalGeographic/tracks-v1a1/mono.m3u8
 #EXTINF:-1 group-title="ТВ",Большая Азия
