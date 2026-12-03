@@ -50,11 +50,10 @@ DEFAULT_SOURCES = [
 MY_DIRECT_PARTS = [
     # Базовые эфирные и кино
     ("НТВ", "https://", "cdn.ntv.ru", "/ntv0_hd/tracks-v1a1/playlist.m3u8"),
-    ("НТВ (резерв)", "http://", "zabava-htlive.cdn.ngenix.net", "/hls/CH_NTV/variant.m3u8"),
     ("НТВ Хит", "https://", "cdn.ntv.ru", "/th_hit/tracks-v1a1/playlist.m3u8"),
     ("НТВ Сериал", "https://", "cdn.ntv.ru", "/th_serial/tracks-v1a1/playlist.m3u8"),
     ("Неизвестная Россия", "https://", "cdn.ntv.ru", "/unknown_russia/tracks-v1a1/playlist.m3u8"),
-    ("Домашний", "http://", "zabava-htlive.cdn.ngenix.net", "/hls/CH_DOMASHNIY/variant.m3u8"),
+    ("Домашний", "https://", "flussonic.mkpnet.ru", "/tv-b515ccce67923f8a/video.m3u8"),
     ("Советское кино", "https://", "stitch.teletarget.ru", "/vintera/sovietmovie/index.m3u8"),
     ("Неизвестная планета", "http://", "stitch.teletarget.ru", "/api/v1/hls/vintera/neplaneta/index.m3u8"),
     ("Кино 1 International", "https://", "kino-1.catcast.tv", "/content/38617/index.m3u8"),
@@ -62,7 +61,7 @@ MY_DIRECT_PARTS = [
     ("Моя Планета", "http://", "vod.tuva.ru", "/myplanet/index.m3u8"),
     ("Ретро ТВ", "http://", "176.118.197.101", "/Retro/index.m3u8"),
 
-    # Новые добавленные каналы (прямые потоки без токенов)
+    # Новый список каналов (прямые потоки без старых каналов)
     ("Мосфильм. Золотая коллекция", "http://", "5.8.11.96:8099", "/mosfilmhd/index.m3u8"),
     ("Мосфильм. Золотая коллекция", "http://", "178.134.1.158:8081", "/mosfilm/index.m3u8"),
     ("Nat Geo Wild", "http://", "178.217.72.72", "/Nat_Geo_Wild_HD/index.m3u8"),
@@ -76,6 +75,29 @@ MY_DIRECT_PARTS = [
     ("365 дней", "http://", "45.11.139.43:8555", "/365dney/index.m3u8"),
     ("Viju History", "http://", "iptv46.mcx-ix.ru:8077", "/History-HD/index.m3u8"),
     ("Viju History", "http://", "91.194.191.241:8081", "/chid105/tracks-v1a1/mono.m3u8"),
+]
+
+SEARCH_KEYWORDS = [
+    ("мосфильм", "Мосфильм. Золотая коллекция"),
+    ("nat geo wild", "Nat Geo Wild"),
+    ("national geo wild", "Nat Geo Wild"),
+    ("national geographic", "National Geographic"),
+    ("нэшнл географик", "National Geographic"),
+    ("discovery", "Discovery"),
+    ("дискавери", "Discovery"),
+    ("телепутешествия", "Телепутешествия"),
+    ("teleputeshestviya", "Телепутешествия"),
+    ("большая азия", "Большая Азия"),
+    ("big asia", "Большая Азия"),
+    ("365 дней", "365 дней"),
+    ("365 days", "365 дней"),
+    ("travel+adventure", "Travel+Adventure"),
+    ("travel + adventure", "Travel+Adventure"),
+    ("travel adventure", "Travel+Adventure"),
+    ("viju history", "Viju History"),
+    ("viasat history", "Viju History"),
+    ("viju explore", "Viju Explore"),
+    ("viasat explore", "Viju Explore"),
 ]
 
 # Домены с мертвыми/протухающими токенами и геоблоком (из анализа ваших источников)
