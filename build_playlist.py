@@ -15,9 +15,9 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-CONFIG = os.environ.get("M3U_CONFIG") or os.path.join(ROOT, "config.json")
-OUT = os.environ.get("M3U_OUT") or os.path.join(ROOT, "playlist.m3u")
-STATUS = os.environ.get("M3U_STATUS") or os.path.join(ROOT, "status.txt")
+CONFIG = os.environ.get("M3U_CONFIG") or os.path.join(ROOT, "config-my.json")
+OUT = os.environ.get("M3U_OUT") or os.path.join(ROOT, "playlist-my.m3u")
+STATUS = os.environ.get("M3U_STATUS") or os.path.join(ROOT, "status-my.txt")
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
 EPG_URL = "http://epg.one"
