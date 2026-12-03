@@ -3,7 +3,7 @@
   "check_streams": true,
   "max_per_channel": 3,
   "force_group": "Общие",
-  "epg_url": "http://it999.ru",
+  "epg_url": "http://epg.one",
   "include_names": [
     "Первый канал",
     "Россия 1",
