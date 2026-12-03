@@ -185,8 +185,6 @@ def check_stream_alive(item: dict) -> dict | None:
     except Exception:
         pass
     return None
-
-
 def format_extinf(ch: dict) -> str:
     attrs = []
     if ch.get("tvg_id"):
