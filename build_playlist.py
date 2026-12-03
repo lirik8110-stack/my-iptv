@@ -44,6 +44,8 @@ DEFAULT_SOURCES = [
     ("https://", "smolnp.github.io", "/IPTVru/IPTVru.m3u"),
     ("https://", "satexpresstv.ru", "/apk/setv.m3u"),
     ("https://", "gclnk.com", "/lf4JtBLc"),
+    ("https://", "://githubusercontent.com", "/hujingguang/ChinaIPTV/main/Russia.m3u8"),
+
 ]
 
 # Базовые 100% рабочие каналы в РФ (не проверяются с IP GitHub Actions)
@@ -83,6 +85,9 @@ SEARCH_KEYWORDS = [
     ("viasat history", "Viju History"),
     ("viju explore", "Viju Explore"),
     ("viasat explore", "Viju Explore"),
+    ("ретро", "Ретро ТВ"),
+("retro", "Ретро ТВ"),
+
 ]
 
 # Домены с мертвыми/протухающими токенами и геоблоком (из анализа ваших источников)
