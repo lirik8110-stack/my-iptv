@@ -263,7 +263,7 @@ def main():
     sources = cfg.get("sources") or DEFAULT_SOURCES
     timeout_src = int(cfg.get("timeout_sec", 8))
 
-  if is_my_playlist:
+    if is_my_playlist:
         for name, url in MY_DIRECT_PARTS:
             if url not in seen_urls:
                 seen_urls.add(url)
