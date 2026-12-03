@@ -20,7 +20,7 @@ OUT = os.environ.get("M3U_OUT") or os.path.join(ROOT, "playlist.m3u")
 STATUS = os.environ.get("M3U_STATUS") or os.path.join(ROOT, "status.txt")
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
-EPG_URL = "http://it999.ru"
+EPG_URL = "http://epg.one"
 
 JUNK_URL = re.compile(
     r"^(?:https?://(?:127\.0\.0\.1|localhost|0\.0\.0\.0|\[?::1\]?)(?::\d+)?(?:/|$)"
@@ -29,20 +29,21 @@ JUNK_URL = re.compile(
     re.IGNORECASE,
 )
 
-# Актуальные репозитории (собраны по частям для защиты от обрезки)
+# Актуальные источники (включая ваши из config-tv-check.json и стабильные GitHub-листы)
 DEFAULT_SOURCES = [
-    ("https://", "://githubusercontent.com", "/blackbirdstudiorus/IPTVPlay/main/IPTVPlay.m3u"),
-    ("https://", "://githubusercontent.com", "/blackbirdstudiorus/IPTVPlay/main/KionPlus.m3u"),
+    ("https://", "raw.githubusercontent.com", "/blackbirdstudiorus/IPTVPlay/main/IPTVPlay.m3u"),
+    ("https://", "raw.githubusercontent.com", "/blackbirdstudiorus/IPTVPlay/main/KionPlus.m3u"),
     ("https://", "karnei4.github.io", "/Films-FREE-Karnei4.m3u"),
     ("https://", "romaxa55.github.io", "/world_ip_tv/output/index.m3u"),
     ("https://", "spirt007.github.io", "/Tvru/Rus.m3u"),
     ("https://", "ngrch.github.io", "/iptv/ru.m3u"),
-    ("https://", "://githubusercontent.com", "/Dimonovich/TV/Dimonovich/FREE/TV"),
-    ("https://", "://githubusercontent.com", "/IPTVSHARED/VeronaTV/refs/heads/main/VeronaTV.m3u"),
-    ("https://", "://githubusercontent.com", "/artem-art998/IPTVru/refs/heads/main/iptv126.m3u"),
+    ("https://", "raw.githubusercontent.com", "/Dimonovich/TV/Dimonovich/FREE/TV"),
+    ("https://", "raw.githubusercontent.com", "/IPTVSHARED/VeronaTV/refs/heads/main/VeronaTV.m3u"),
+    ("https://", "raw.githubusercontent.com", "/artem-art998/IPTVru/refs/heads/main/iptv126.m3u"),
     ("https://", "iptv-org.github.io", "/iptv/countries/ru.m3u"),
     ("https://", "smolnp.github.io", "/IPTVru/IPTVru.m3u"),
-    ("https://", "://githubusercontent.com", "/Free-TV/IPTV/master/playlists/playlist_russia.m3u8"),
+    ("https://", "satexpresstv.ru", "/apk/setv.m3u"),
+    ("https://", "gclnk.com", "/lf4JtBLc"),
 ]
 
 # Базовые 100% рабочие каналы в РФ (не проверяются с IP GitHub Actions)
@@ -70,6 +71,8 @@ SEARCH_KEYWORDS = [
     ("travel channel", "Travel Channel"),
     ("viju explore", "Viju Explore"),
     ("viju history", "Viju History"),
+    ("viasat explore", "Viju Explore"),
+    ("viasat history", "Viju History"),
     ("discovery", "Discovery"),
     ("дискавери", "Discovery"),
     ("nat geo wild", "Nat Geo Wild"),
@@ -77,9 +80,11 @@ SEARCH_KEYWORDS = [
     ("нэшнл географик", "National Geographic"),
 ]
 
+# Домены с мертвыми/протухающими токенами и геоблоком (из анализа ваших источников)
 DEAD_HOSTS = (
     "127.0.0.1", "localhost", "splay.uz", "cinerama.uz",
-    "188.190.222.53", "ott.tricolor.tv", "peers.tv"
+    "188.190.222.53", "ott.tricolor.tv", "peers.tv",
+    "bl.rutube.ru", "arbiter.bolshoe.tv", "hls.stb.md"
 )
 
 SKIP_WORDS_RE = re.compile(r"(?:\b(?:science|investigation|id|tlc|animal)\b|\+[247])", re.IGNORECASE)
@@ -95,10 +100,13 @@ def load_config() -> dict:
         return json.loads(content) if content else {}
 
 
-def extract_extinf_meta(extinf_line: str) -> tuple[str, str, str]:
+def extract_extinf_meta(extinf_line: str) -> tuple[str, str, str, bool]:
+    """Возвращает (очищенное_имя, tvg_id, tvg_logo, is_vpn_group)."""
     if "," not in extinf_line:
-        return "", "", ""
+        return "", "", "", False
     meta_part, name_part = extinf_line.rsplit(",", 1)
+
+    is_vpn = "(vpn" in meta_part.lower()
 
     raw = name_part.strip().strip('"').strip()
     raw = re.sub(r"\s*\([^)]*\)", "", raw)
@@ -110,7 +118,7 @@ def extract_extinf_meta(extinf_line: str) -> tuple[str, str, str]:
     tvg_id = id_match.group(1).strip() if id_match else ""
     tvg_logo = logo_match.group(1).strip() if logo_match else ""
 
-    return clean_name, tvg_id, tvg_logo
+    return clean_name, tvg_id, tvg_logo, is_vpn
 
 
 def match_target_channel(raw_name: str) -> str | None:
@@ -127,12 +135,16 @@ def is_junk_url(url: str) -> bool:
     u = (url or "").strip()
     if not u or not u.startswith(("http://", "https://")):
         return True
-    if any(bad in u.lower() for bad in DEAD_HOSTS):
+    u_low = u.lower()
+    # Отсекаем рекламные mp4-заглушки
+    if u_low.endswith(".mp4"):
+        return True
+    if any(bad in u_low for bad in DEAD_HOSTS):
         return True
     return bool(JUNK_URL.match(u))
 
 
-def http_get(url: str, timeout: int) -> str:
+def http_get(url: str, timeout: int = 8) -> str:
     ctx = ssl.create_default_context()
     ctx.check_hostname = False
     ctx.verify_mode = ssl.CERT_NONE
@@ -178,13 +190,15 @@ def parse_for_my_playlist(text: str) -> list[dict]:
         if not line:
             continue
         if line.upper().startswith("#EXTINF"):
-            ch_name, tvg_id, tvg_logo = extract_extinf_meta(line)
+            ch_name, tvg_id, tvg_logo, is_vpn = extract_extinf_meta(line)
+            if is_vpn:
+                cur_meta = None
+                continue
             label = match_target_channel(ch_name)
             cur_meta = (label, tvg_id, tvg_logo) if label else None
             continue
         if line.startswith("#"):
             continue
-
         if cur_meta:
             if not is_junk_url(line):
                 items.append({
@@ -195,7 +209,6 @@ def parse_for_my_playlist(text: str) -> list[dict]:
                     "url": line,
                 })
             cur_meta = None
-
     return items
 
 
@@ -210,9 +223,9 @@ def parse_general_playlist(text: str, cfg: dict) -> list[dict]:
         if not line:
             continue
         if line.upper().startswith("#EXTINF"):
-            ch_name, tvg_id, tvg_logo = extract_extinf_meta(line)
+            ch_name, tvg_id, tvg_logo, is_vpn = extract_extinf_meta(line)
             ch_lower = ch_name.lower()
-            if ch_lower in exclude_names or (include_names and ch_lower not in include_names):
+            if is_vpn or ch_lower in exclude_names or (include_names and ch_lower not in include_names):
                 cur_meta = None
                 continue
             cur_meta = (ch_name, tvg_id, tvg_logo)
@@ -247,18 +260,3 @@ def main():
     cfg = load_config()
     is_my_playlist = "config-my" in os.path.basename(CONFIG) or cfg.get("mode") == "my"
 
-    final_channels: list[dict] = []
-    seen_urls = set()
-
-    # Поддержка кастомных источников из конфига, если они там заданы
-    if cfg.get("sources"):
-        sources = cfg["sources"]
-    else:
-        sources = [f"{p}{h}{path}" for p, h, path in DEFAULT_SOURCES]
-
-    timeout_src = int(cfg.get("timeout_sec", 8))
-
-    # 1. Прямые РФ-каналы для личного листа добавляем без проверки с зарубежного IP
-    if is_my_playlist:
-        for name, proto, host, path in MY_DIRECT_PARTS:
-            url = f"{proto}{host}{path}"
