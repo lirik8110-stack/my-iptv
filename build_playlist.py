@@ -20,7 +20,7 @@ OUT = os.environ.get("M3U_OUT") or os.path.join(ROOT, "playlist-my.m3u")
 STATUS = os.environ.get("M3U_STATUS") or os.path.join(ROOT, "status-my.txt")
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
-EPG_URL = "http://epg.one"
+EPG_URL = "http://epg.one" + "/ru2.xml.gz"
 GH = "raw." + "githubusercontent.com"
 
 JUNK_URL = re.compile(
@@ -30,21 +30,44 @@ JUNK_URL = re.compile(
     re.IGNORECASE,
 )
 
-DEFAULT_SOURCES = [
-    f"https://{GH}/blackbirdstudiorus/IPTVPlay/main/IPTVPlay.m3u",
-    f"https://{GH}/blackbirdstudiorus/IPTVPlay/main/KionPlus.m3u",
-    "https://github.io",
-    "https://github.io",
-    "https://github.io",
-    f"https://{GH}/Dimonovich/TV/Dimonovich/FREE/TV",
-    f"https://{GH}/IPTVSHARED/VeronaTV/refs/heads/main/VeronaTV.m3u",
-    f"https://{GH}/artem-art998/IPTVru/refs/heads/main/iptv126.m3u",
-    "https://github.io",
-    "https://satexpresstv.ru",
-    "https://gclnk.com",
+RAW_SOURCES = [
+    ("https", GH, "/blackbirdstudiorus/IPTVPlay/main/IPTVPlay.m3u"),
+    ("https", GH, "/blackbirdstudiorus/IPTVPlay/main/KionPlus.m3u"),
+    ("https", "karnei4.github.io", "/Films-FREE-Karnei4.m3u"),
+    ("https", "spirt007.github.io", "/Tvru/Rus.m3u"),
+    ("https", "ngrch.github.io", "/iptv/ru.m3u"),
+    ("https", GH, "/Dimonovich/TV/Dimonovich/FREE/TV"),
+    ("https", GH, "/IPTVSHARED/VeronaTV/refs/heads/main/VeronaTV.m3u"),
+    ("https", GH, "/artem-art998/IPTVru/refs/heads/main/iptv126.m3u"),
+    ("https", "smolnp.github.io", "/IPTVru/IPTVru.m3u"),
+    ("https", "satexpresstv.ru", "/apk/setv.m3u"),
+    ("https", "gclnk.com", "/lf4JtBLc"),
 ]
+DEFAULT_SOURCES = [f"{p}://{h}{path}" for p, h, path in RAW_SOURCES]
 
-MY_DIRECT_PARTS = [
+RAW_DIRECT = [
+    ("НТВ", "https", "cdn.ntv.ru", "/ntv0_hd/tracks-v1a1/playlist.m3u8"),
+    ("НТВ Хит", "https", "cdn.ntv.ru", "/th_hit/tracks-v1a1/playlist.m3u8"),
+    ("НТВ Сериал", "https", "cdn.ntv.ru", "/th_serial/tracks-v1a1/playlist.m3u8"),
+    ("Неизвестная Россия", "https", "cdn.ntv.ru", "/unknown_russia/tracks-v1a1/playlist.m3u8"),
+    ("Домашний", "https", "flussonic.mkpnet.ru", "/tv-b515ccce67923f8a/video.m3u8"),
+    ("Советское кино", "https", "stitch.teletarget.ru", "/vintera/sovietmovie/index.m3u8"),
+    ("Неизвестная планета", "http", "stitch.teletarget.ru", "/api/v1/hls/vintera/neplaneta/index.m3u8"),
+    ("Кино 1 International", "https", "kino-1.catcast.tv", "/content/38617/index.m3u8"),
+    ("RT Doc HD", "https", "rttv.com", "/dvr/rtdru/rtdru1080.m3u8"),
+    ("Моя Планета", "http", "vod.tuva.ru", "/myplanet/index.m3u8"),
+    ("Большая Азия", "https", "live-bigasia.cdnvideo.ru", "/bigasia/bigasia.smil/playlist.m3u8"),
+    ("Мосфильм. Золотая коллекция", "http", "185.121.1.163:8083", "/Mosfilm/index.m3u8"),
+    ("Мосфильм. Золотая коллекция", "http", "195.64.140.147:10078", "/78"),
+    ("Viju Explore", "https", "flussonic.mkpnet.ru", "/tv-7c57a4c3f9a896ea/video.m3u8"),
+    ("Viju Explore", "http", "195.64.140.147:10144", "/144"),
+    ("Viju History", "http", "flussonic.mkpnet.ru", "/tv-687ba838ca927b9a/video.m3u8"),
+    ("Viju History", "http", "195.64.140.147:10145", "/145"),
+    ("365 дней", "http", "195.64.140.147:10095", "/95"),
+    ("Nat Geo Wild", "http", "78.108.244.134:8899", "/ngw"),
+]
+MY_DIRECT_PARTS = [(name, f"{p}://{h}{path}") for name, p, h, path in RAW_DIRECT]
+[
     ("НТВ", "https://ntv.ru"),
     ("НТВ Хит", "https://ntv.ru"),
     ("НТВ Сериал", "https://ntv.ru"),
