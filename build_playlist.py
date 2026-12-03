@@ -1,68 +1,265 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 
+from __future__ import annotations
+
+import json
 import os
+import re
 import ssl
 import time
+import urllib.error
 import urllib.request
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-OUT = os.environ.get("M3U_OUT") or os.path.join(ROOT, "playlist-my.m3u")
-STATUS = os.environ.get("M3U_STATUS") or os.path.join(ROOT, "status-my.txt")
+CONFIG = os.environ.get("M3U_CONFIG") or os.path.join(ROOT, "config.json")
+OUT = os.environ.get("M3U_OUT") or os.path.join(ROOT, "playlist.m3u")
+STATUS = os.environ.get("M3U_STATUS") or os.path.join(ROOT, "status.txt")
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+EPG_URL = "http://it999.ru"
 
-# Только проверенные 100% рабочие каналы на открытых CDN без токенов и геоблока
-WORKING_CHANNELS = [
-    # Ваши проверенные каналы
-    ("НТВ", "https", "cdn.ntv.ru", "ntv0_hd/tracks-v1a1/playlist.m3u8"),
-    ("НТВ Хит", "https", "cdn.ntv.ru", "th_hit/tracks-v1a1/playlist.m3u8"),
-    ("НТВ Сериал", "https", "cdn.ntv.ru", "th_serial/tracks-v1a1/playlist.m3u8"),
-    ("Неизвестная Россия", "https", "cdn.ntv.ru", "unknown_russia/tracks-v1a1/playlist.m3u8"),
-    ("Домашний", "https", "flussonic.mkpnet.ru", "tv-b515ccce67923f8a/video.m3u8"),
-    ("Советское кино", "https", "stitch.teletarget.ru", "vintera/sovietmovie/index.m3u8"),
-    ("Неизвестная планета", "http", "stitch.teletarget.ru", "api/v1/hls/vintera/neplaneta/index.m3u8"),
-    ("Кино 1 International", "https", "kino-1.catcast.tv", "content/38617/index.m3u8"),
-    ("RT Doc HD", "http", "://rttv.com", "dvr/rtdru/rtdru1080.m3u8"),
-    ("Моя Планета", "http", "vod.tuva.ru", "myplanet/index.m3u8"),
-    ("Ретро ТВ", "http", "176.118.197.101", "Retro/index.m3u8"),
-    ("Viju History", "http", "iptv46.mcx-ix.ru:8077", "History-HD/index.m3u8"),
+JUNK_URL = re.compile(
+    r"^(?:https?://(?:127\.0\.0\.1|localhost|0\.0\.0\.0|\[?::1\]?)(?::\d+)?(?:/|$)"
+    r"|https?://(?:10\.|192\.168\.|172\.(?:1[6-9]|2\d|3)\.)"
+    r"|https?://[^/]*:(?:0|1)/)",
+    re.IGNORECASE,
+)
 
-    # Открытые рабочие замены (фильмы, путешествия, природа, наука)
-    ("Любимое кино", "https", "stitch.teletarget.ru", "vintera/lubimoekino/index.m3u8"),
-    ("Глазами туриста", "http", "stitch.teletarget.ru", "api/v1/hls/vintera/glazamiturista/index.m3u8"),
-    ("Приключения HD", "https", "flussonic.mkpnet.ru", "tv-65a351d5b49b036c/video.m3u8"),
-    ("Зоо ТВ", "https", "flussonic.mkpnet.ru", "tv-c783044f12b1b241/video.m3u8"),
-    ("Дикая природа", "https", "catcast.tv", "content/38620/index.m3u8"),
-    ("Живая природа", "http", "vod.tuva.ru", "liveplanet/index.m3u8"),
+# Актуальные репозитории (собраны по частям для защиты от обрезки)
+DEFAULT_SOURCES = [
+    ("https://", "://githubusercontent.com", "/blackbirdstudiorus/IPTVPlay/main/IPTVPlay.m3u"),
+    ("https://", "://githubusercontent.com", "/blackbirdstudiorus/IPTVPlay/main/KionPlus.m3u"),
+    ("https://", "karnei4.github.io", "/Films-FREE-Karnei4.m3u"),
+    ("https://", "romaxa55.github.io", "/world_ip_tv/output/index.m3u"),
+    ("https://", "spirt007.github.io", "/Tvru/Rus.m3u"),
+    ("https://", "ngrch.github.io", "/iptv/ru.m3u"),
+    ("https://", "://githubusercontent.com", "/Dimonovich/TV/Dimonovich/FREE/TV"),
+    ("https://", "://githubusercontent.com", "/IPTVSHARED/VeronaTV/refs/heads/main/VeronaTV.m3u"),
+    ("https://", "://githubusercontent.com", "/artem-art998/IPTVru/refs/heads/main/iptv126.m3u"),
+    # Новые добавленные источники:
+    ("https://", "iptv-org.github.io", "/iptv/countries/ru.m3u"),
+    ("https://", "smolnp.github.io", "/IPTVru/IPTVru.m3u"),
+    ("https://", "://githubusercontent.com", "/Free-TV/IPTV/master/playlists/playlist_russia.m3u8"),
 ]
+
+# Базовые 100% рабочие каналы в РФ (не проверяются с IP GitHub Actions)
+MY_DIRECT_PARTS = [
+    ("НТВ", "https://", "cdn.ntv.ru", "/ntv0_hd/tracks-v1a1/playlist.m3u8"),
+    ("НТВ (резерв)", "http://", "zabava-htlive.cdn.ngenix.net", "/hls/CH_NTV/variant.m3u8"),
+    ("НТВ Хит", "https://", "cdn.ntv.ru", "/th_hit/tracks-v1a1/playlist.m3u8"),
+    ("НТВ Сериал", "https://", "cdn.ntv.ru", "/th_serial/tracks-v1a1/playlist.m3u8"),
+    ("Неизвестная Россия", "https://", "cdn.ntv.ru", "/unknown_russia/tracks-v1a1/playlist.m3u8"),
+    ("Домашний", "http://", "zabava-htlive.cdn.ngenix.net", "/hls/CH_DOMASHNIY/variant.m3u8"),
+    ("Советское кино", "https://", "stitch.teletarget.ru", "/vintera/sovietmovie/index.m3u8"),
+    ("Неизвестная планета", "http://", "stitch.teletarget.ru", "/api/v1/hls/vintera/neplaneta/index.m3u8"),
+    ("Кино 1 International", "https://", "kino-1.catcast.tv", "/content/38617/index.m3u8"),
+    ("RT Doc HD", "https://", "rttv.com", "/dvr/rtdru/rtdru1080.m3u8"),
+    ("Моя Планета", "http://", "vod.tuva.ru", "/myplanet/index.m3u8"),
+    ("Ретро ТВ", "http://", "176.118.197.101", "/Retro/index.m3u8"),
+    ("Viju History", "http://", "iptv46.mcx-ix.ru:8077", "/History-HD/index.m3u8"),
+]
+
+SEARCH_KEYWORDS = [
+    ("мосфильм", "Мосфильм. Золотая коллекция"),
+    ("моя стихия", "Моя стихия"),
+    ("travel+adventure", "Travel+Adventure"),
+    ("travel + adventure", "Travel+Adventure"),
+    ("travel channel", "Travel Channel"),
+    ("viju explore", "Viju Explore"),
+    ("viju history", "Viju History"),
+    ("discovery", "Discovery"),
+    ("дискавери", "Discovery"),
+    ("nat geo wild", "Nat Geo Wild"),
+    ("national geographic", "National Geographic"),
+    ("нэшнл географик", "National Geographic"),
+]
+
+DEAD_HOSTS = (
+    "127.0.0.1", "localhost", "splay.uz", "cinerama.uz",
+    "188.190.222.53", "ott.tricolor.tv", "peers.tv"
+)
+
+SKIP_WORDS_RE = re.compile(r"(?:\b(?:science|investigation|id|tlc|animal)\b|\+[247])", re.IGNORECASE)
+TVG_ID_RE = re.compile(r'tvg-id="([^"]*)"', re.IGNORECASE)
+TVG_LOGO_RE = re.compile(r'tvg-logo="([^"]*)"', re.IGNORECASE)
+
+
+def load_config() -> dict:
+    if not os.path.exists(CONFIG):
+        return {}
+    with open(CONFIG, "r", encoding="utf-8") as f:
+        content = f.read().strip()
+        return json.loads(content) if content else {}
+
+
+def extract_extinf_meta(extinf_line: str) -> tuple[str, str, str]:
+    if "," not in extinf_line:
+        return "", "", ""
+    meta_part, name_part = extinf_line.rsplit(",", 1)
+
+    raw = name_part.strip().strip('"').strip()
+    raw = re.sub(r"\s*\([^)]*\)", "", raw)
+    raw = re.sub(r"\b(?:HD|FHD|SD|4K)\b", "", raw, flags=re.IGNORECASE)
+    clean_name = re.sub(r"\s{2,}", " ", raw).strip()
+
+    id_match = TVG_ID_RE.search(meta_part)
+    logo_match = TVG_LOGO_RE.search(meta_part)
+    tvg_id = id_match.group(1).strip() if id_match else ""
+    tvg_logo = logo_match.group(1).strip() if logo_match else ""
+
+    return clean_name, tvg_id, tvg_logo
+
+
+def match_target_channel(raw_name: str) -> str | None:
+    cleaned = raw_name.lower()
+    if SKIP_WORDS_RE.search(cleaned):
+        return None
+    for kw, label in SEARCH_KEYWORDS:
+        if kw in cleaned:
+            return label
+    return None
+
+
+def is_junk_url(url: str) -> bool:
+    u = (url or "").strip()
+    if not u or not u.startswith(("http://", "https://")):
+        return True
+    if any(bad in u.lower() for bad in DEAD_HOSTS):
+        return True
+    return bool(JUNK_URL.match(u))
+
+
+def http_get(url: str, timeout: int) -> str:
+    ctx = ssl.create_default_context()
+    ctx.check_hostname = False
+    ctx.verify_mode = ssl.CERT_NONE
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout, context=ctx) as resp:
+            raw = resp.read()
+        if raw.startswith(b"<!DOCTYPE") or b"<html" in raw[:200].lower():
+            return ""
+        for enc in ("utf-8", "cp1251", "latin-1"):
+            try:
+                return raw.decode(enc)
+            except UnicodeDecodeError:
+                continue
+        return raw.decode("utf-8", "replace")
+    except Exception:
+        return ""
+
+
+def check_stream_alive(item: dict) -> dict | None:
+    ctx = ssl.create_default_context()
+    ctx.check_hostname = False
+    ctx.verify_mode = ssl.CERT_NONE
+    try:
+        req = urllib.request.Request(item["url"], method="GET", headers={"User-Agent": UA, "Range": "bytes=0-512"})
+        with urllib.request.urlopen(req, timeout=4, context=ctx) as r:
+            if r.status in (200, 206, 301, 302, 307, 308):
+                return item
+    except urllib.error.HTTPError as e:
+        if e.code in (403, 451, 405):
+            return item
+    except Exception:
+        pass
+    return None
+
+
+def parse_for_my_playlist(text: str) -> list[dict]:
+    items: list[dict] = []
+    cur_meta: tuple[str, str, str] | None = None
+
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        if line.upper().startswith("#EXTINF"):
+            ch_name, tvg_id, tvg_logo = extract_extinf_meta(line)
+            label = match_target_channel(ch_name)
+            cur_meta = (label, tvg_id, tvg_logo) if label else None
+            continue
+        if line.startswith("#"):
+            continue
+
+        if cur_meta:
+            if not is_junk_url(line):
+                items.append({
+                    "name": cur_meta[0],
+                    "tvg_id": cur_meta[1],
+                    "tvg_logo": cur_meta[2],
+                    "group": "ТВ",
+                    "url": line,
+                })
+            cur_meta = None
+
+    return items
+
+
+def parse_general_playlist(text: str, cfg: dict) -> list[dict]:
+    include_names = {n.lower().strip() for n in cfg.get("include_names", []) if n.strip()}
+    exclude_names = {n.lower().strip() for n in cfg.get("exclude_exact_names", []) if n.strip()}
+    items: list[dict] = []
+    cur_meta: tuple[str, str, str] | None = None
+
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        if line.upper().startswith("#EXTINF"):
+            ch_name, tvg_id, tvg_logo = extract_extinf_meta(line)
+            ch_lower = ch_name.lower()
+            if ch_lower in exclude_names or (include_names and ch_lower not in include_names):
+                cur_meta = None
+                continue
+            cur_meta = (ch_name, tvg_id, tvg_logo)
+            continue
+        if line.startswith("#"):
+            continue
+        if cur_meta:
+            if not is_junk_url(line):
+                items.append({
+                    "name": cur_meta[0],
+                    "tvg_id": cur_meta[1],
+                    "tvg_logo": cur_meta[2],
+                    "group": cfg.get("force_group") or "ТВ",
+                    "url": line,
+                })
+            cur_meta = None
+    return items
+
+
+def format_extinf(ch: dict) -> str:
+    attrs = []
+    if ch.get("tvg_id"):
+        attrs.append(f'tvg-id="{ch["tvg_id"]}"')
+    if ch.get("tvg_logo"):
+        attrs.append(f'tvg-logo="{ch["tvg_logo"]}"')
+    attrs.append(f'group-title="{ch["group"]}"')
+    return f'#EXTINF:-1 {" ".join(attrs)},{ch["name"]}\n{ch["url"]}\n'
 
 
 def main():
-    t0 = time.time()
-    result = []
+    start_time = time.time()
+    cfg = load_config()
+    is_my_playlist = "config-my" in os.path.basename(CONFIG) or cfg.get("mode") == "my"
 
-    for name, proto, host, path in WORKING_CHANNELS:
-        url = f"{proto}://{host}/{path}"
-        result.append((name, url))
+    final_channels: list[dict] = []
+    seen_urls = set()
 
-    with open(OUT, "w", encoding="utf-8") as f:
-        f.write("#EXTM3U\n")
-        for name, url in result:
-            f.write(f'#EXTINF:-1 group-title="ТВ",{name}\n')
-            if "ntv.ru" in url:
-                f.write(f"#EXTVLCOPT:http-user-agent={UA}\n")
-            f.write(f"{url}\n")
+    # Поддержка кастомных источников из конфига, если они там заданы
+    if cfg.get("sources"):
+        sources = cfg["sources"]
+    else:
+        sources = [f"{p}{h}{path}" for p, h, path in DEFAULT_SOURCES]
 
-    with open(STATUS, "w", encoding="utf-8") as sf:
-        sf.write(f"OK | {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')} | Каналов: {len(result)} | {round(time.time()-t0, 2)}s\n")
+    timeout_src = int(cfg.get("timeout_sec", 8))
 
-    print(f"Done: {len(result)} channels")
-
-
-if __name__ == "__main__":
-    main()
-
-
-
+    # 1. Прямые РФ-каналы для личного листа добавляем без проверки с зарубежного IP
+    if is_my_playlist:
+        for name, proto, host, path in MY_DIRECT_PARTS:
+            url = f"{proto}{host}{path}"
