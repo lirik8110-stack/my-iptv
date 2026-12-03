@@ -52,19 +52,7 @@ MY_DIRECT_PARTS = [
     ("Домашний", "https://mkpnet.ru"),
     ("Советское кино", "https://teletarget.ru"),
     ("Неизвестная планета", "http://teletarget.ru"),
-    ("Кино 1 International", "https://catcast.tv"),
-    ("RT Doc HD", "https://rttv.com"),
-    ("Моя Планета", "http://vod.tuva.ru"),
-    ("Большая Азия", "https://cdnvideo.ru"),
-    ("Мосфильм. Золотая коллекция", "http://185.121.1"),
-    ("Мосфильм. Золотая коллекция", "http://195.64.140"),
-    ("Viju Explore", "https://mkpnet.ru"),
-    ("Viju Explore", "http://195.64.140"),
-    ("Viju History", "http://mkpnet.ru"),
-    ("Viju History", "http://195.64.140"),
-    ("365 дней", "http://195.64.140"),
-    ("Nat Geo Wild", "http://78.108.244"),
-]
+    ("Кин
 
 SEARCH_KEYWORDS = [
     ("мосфильм", "Мосфильм. Золотая коллекция"),
