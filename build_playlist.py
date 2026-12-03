@@ -75,7 +75,7 @@ MY_DIRECT_PARTS = [(name, f"{p}://{h}{path}") for name, p, h, path in RAW_DIRECT
     ("Домашний", "https://mkpnet.ru"),
     ("Советское кино", "https://teletarget.ru"),
     ("Неизвестная планета", "http://teletarget.ru"),
-    ("Кин
+   ]
 
 SEARCH_KEYWORDS = [
     ("мосфильм", "Мосфильм. Золотая коллекция"),
