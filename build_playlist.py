@@ -67,15 +67,6 @@ RAW_DIRECT = [
     ("Nat Geo Wild", "http", "78.108.244.134:8899", "/ngw"),
 ]
 MY_DIRECT_PARTS = [(name, f"{p}://{h}{path}") for name, p, h, path in RAW_DIRECT]
-[
-    ("НТВ", "https://ntv.ru"),
-    ("НТВ Хит", "https://ntv.ru"),
-    ("НТВ Сериал", "https://ntv.ru"),
-    ("Неизвестная Россия", "https://ntv.ru"),
-    ("Домашний", "https://mkpnet.ru"),
-    ("Советское кино", "https://teletarget.ru"),
-    ("Неизвестная планета", "http://teletarget.ru"),
-   ]
 
 SEARCH_KEYWORDS = [
     ("мосфильм", "Мосфильм. Золотая коллекция"),
@@ -106,7 +97,11 @@ DEAD_HOSTS = (
     "bl.rutube.ru", "arbiter.bolshoe.tv", "hls.stb.md"
 )
 
-BAD_WORDS = ("science", "investigation", "tlc", "animal", "kids", "h&h", "polsat", "зоо", "zoo", "природа", "nature", "туриста", "tourist", "любимое кино", "приключения", "+2", "+4", "+7")
+BAD_WORDS = (
+    "science", "investigation", "tlc", "animal", "kids", "h&h", "polsat",
+    "зоо", "zoo", "природа", "nature", "туриста", "tourist",
+    "любимое кино", "приключения", "+2", "+4", "+7"
+)
 TVG_ID_RE = re.compile(r'tvg-id="([^"]*)"', re.IGNORECASE)
 TVG_LOGO_RE = re.compile(r'tvg-logo="([^"]*)"', re.IGNORECASE)
 
@@ -130,7 +125,9 @@ def extract_extinf_meta(extinf_line: str) -> tuple[str, str, str, bool]:
     clean_name = re.sub(r"\s{2,}", " ", raw).strip()
     id_match = TVG_ID_RE.search(meta_part)
     logo_match = TVG_LOGO_RE.search(meta_part)
-    return clean_name, (id_match.group(1).strip() if id_match else ""), (logo_match.group(1).strip() if logo_match else ""), is_vpn
+    tvg_id = id_match.group(1).strip() if id_match else ""
+    tvg_logo = logo_match.group(1).strip() if logo_match else ""
+    return clean_name, tvg_id, tvg_logo, is_vpn
 
 
 def match_target_channel(raw_name: str) -> str | None:
@@ -209,7 +206,13 @@ def parse_for_my_playlist(text: str) -> list[dict]:
             continue
         if cur_meta:
             if not is_junk_url(line):
-                items.append({"name": cur_meta[0], "tvg_id": cur_meta[1], "tvg_logo": cur_meta[2], "group": "ТВ", "url": line})
+                items.append({
+                    "name": cur_meta[0],
+                    "tvg_id": cur_meta[1],
+                    "tvg_logo": cur_meta[2],
+                    "group": "ТВ",
+                    "url": line,
+                })
             cur_meta = None
     return items
 
@@ -235,7 +238,13 @@ def parse_general_playlist(text: str, cfg: dict) -> list[dict]:
             continue
         if cur_meta:
             if not is_junk_url(line):
-                items.append({"name": cur_meta[0], "tvg_id": cur_meta[1], "tvg_logo": cur_meta[2], "group": cfg.get("force_group") or "ТВ", "url": line})
+                items.append({
+                    "name": cur_meta[0],
+                    "tvg_id": cur_meta[1],
+                    "tvg_logo": cur_meta[2],
+                    "group": cfg.get("force_group") or "ТВ",
+                    "url": line,
+                })
             cur_meta = None
     return items
 
@@ -245,74 +254,3 @@ def format_extinf(ch: dict) -> str:
     if ch.get("tvg_id"):
         attrs.append(f'tvg-id="{ch["tvg_id"]}"')
     if ch.get("tvg_logo"):
-        attrs.append(f'tvg-logo="{ch["tvg_logo"]}"')
-    attrs.append(f'group-title="{ch["group"]}"')
-    line = f'#EXTINF:-1 {" ".join(attrs)},{ch["name"]}\n'
-    if "cdn.ntv.ru" in ch["url"]:
-        line += f"#EXTVLCOPT:http-user-agent={UA}\n"
-    return f"{line}{ch['url']}\n"
-
-
-def main():
-    start_time = time.time()
-    cfg = load_config()
-    is_my_playlist = "config-my" in os.path.basename(CONFIG) or cfg.get("mode") == "my"
-
-    final_channels: list[dict] = []
-    seen_urls = set()
-    sources = cfg.get("sources") or DEFAULT_SOURCES
-    timeout_src = int(cfg.get("timeout_sec", 8))
-
-    if is_my_playlist:
-        for name, url in MY_DIRECT_PARTS:
-            if url not in seen_urls:
-                seen_urls.add(url)
-                final_channels.append({"name": name, "tvg_id": "", "tvg_logo": "", "group": "ТВ", "url": url})
-
-    with ThreadPoolExecutor(max_workers=8) as pool:
-        texts = list(pool.map(lambda u: http_get(u, timeout_src), sources))
-
-    candidates: list[dict] = []
-    for text in texts:
-        if not text:
-            continue
-        parsed = parse_for_my_playlist(text) if is_my_playlist else parse_general_playlist(text, cfg)
-        for item in parsed:
-            if item["url"] not in seen_urls:
-                seen_urls.add(item["url"])
-                candidates.append(item)
-
-    if cfg.get("check_streams", True):
-        with ThreadPoolExecutor(max_workers=20) as pool:
-            checked = [res for res in pool.map(check_stream_alive, candidates) if res]
-    else:
-        checked = candidates
-
-    meta_by_name = {ch["name"]: (ch["tvg_id"], ch["tvg_logo"]) for ch in checked if ch.get("tvg_id") or ch.get("tvg_logo")}
-    for ch in final_channels:
-        if ch["name"] in meta_by_name:
-            ch["tvg_id"], ch["tvg_logo"] = meta_by_name[ch["name"]]
-
-    name_counts = Counter(ch["name"] for ch in final_channels)
-    max_per_channel = int(cfg.get("max_per_channel", 4))
-    for ch in checked:
-        if name_counts[ch["name"]] < max_per_channel:
-            final_channels.append(ch)
-            name_counts[ch["name"]] += 1
-
-    if len(final_channels) >= 5:
-        with open(OUT, "w", encoding="utf-8") as f:
-            f.write(f'#EXTM3U url-tvg="{cfg.get("epg_url", EPG_URL)}"\n')
-            for ch in final_channels:
-                f.write(format_extinf(ch))
-
-    elapsed = round(time.time() - start_time, 2)
-    now_str = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
-    with open(STATUS, "w", encoding="utf-8") as f:
-        f.write(f"Updated: {now_str}\nChannels: {len(final_channels)}\nTime: {elapsed}s\n")
-
-    print(f"Done: {len(final_channels)} channels ({os.path.basename(OUT)})")
-
-
-if __name__ == "__main__":
-    main()
