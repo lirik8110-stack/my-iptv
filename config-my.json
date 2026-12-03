@@ -1,16 +1,6 @@
 {
-  "include_names": [
-    "Первый канал", "Россия 1", "НТВ", "НТВ Хит", "НТВ Сериал",
-    "Неизвестная планета", "Неизвестная Россия", "Кино 1 International", "Индийское кино",
-    "Travel+Adventure", "Travel Channel", "RT DOC", "RT Док",
-    "Ретро ТВ", "Советское кино", "Моя стихия", "Домашний",
-    "Viju History", "Viju Explore", "Телепутешествия",
-    "Discovery", "Nat Geo Wild", "Моя Планета", "Мосфильм"
-  ],
-  "exclude_exact_names": ["Мосфильм: золотая коллекция +4 HD"],
-  "force_group": "ТВ",
-  "only_alive": false,
-  "timeout_sec": 6,
-  "drop_junk_urls": true,
-  "min_channels": 5
+  "timeout_sec": 8,
+  "check_streams": true,
+  "max_per_channel": 4,
+  "epg_url": "http://it999.ru"
 }
