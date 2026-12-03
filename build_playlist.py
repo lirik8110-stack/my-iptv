@@ -40,7 +40,6 @@ DEFAULT_SOURCES = [
     ("https://", "://githubusercontent.com", "/Dimonovich/TV/Dimonovich/FREE/TV"),
     ("https://", "://githubusercontent.com", "/IPTVSHARED/VeronaTV/refs/heads/main/VeronaTV.m3u"),
     ("https://", "://githubusercontent.com", "/artem-art998/IPTVru/refs/heads/main/iptv126.m3u"),
-    # Новые добавленные источники:
     ("https://", "iptv-org.github.io", "/iptv/countries/ru.m3u"),
     ("https://", "smolnp.github.io", "/IPTVru/IPTVru.m3u"),
     ("https://", "://githubusercontent.com", "/Free-TV/IPTV/master/playlists/playlist_russia.m3u8"),
