@@ -31,21 +31,17 @@ JUNK_URL = re.compile(
 
 # Актуальные источники (включая ваши из config-tv-check.json и стабильные GitHub-листы)
 DEFAULT_SOURCES = [
-    ("https://", "raw.githubusercontent.com", "/blackbirdstudiorus/IPTVPlay/main/IPTVPlay.m3u"),
-    ("https://", "raw.githubusercontent.com", "/blackbirdstudiorus/IPTVPlay/main/KionPlus.m3u"),
+    ("https://", "://githubusercontent.com", "/blackbirdstudiorus/IPTVPlay/main/IPTVPlay.m3u"),
+    ("https://", "://githubusercontent.com", "/blackbirdstudiorus/IPTVPlay/main/KionPlus.m3u"),
     ("https://", "karnei4.github.io", "/Films-FREE-Karnei4.m3u"),
-    ("https://", "romaxa55.github.io", "/world_ip_tv/output/index.m3u"),
     ("https://", "spirt007.github.io", "/Tvru/Rus.m3u"),
     ("https://", "ngrch.github.io", "/iptv/ru.m3u"),
-    ("https://", "raw.githubusercontent.com", "/Dimonovich/TV/Dimonovich/FREE/TV"),
-    ("https://", "raw.githubusercontent.com", "/IPTVSHARED/VeronaTV/refs/heads/main/VeronaTV.m3u"),
-    ("https://", "raw.githubusercontent.com", "/artem-art998/IPTVru/refs/heads/main/iptv126.m3u"),
-    ("https://", "iptv-org.github.io", "/iptv/countries/ru.m3u"),
+    ("https://", "://githubusercontent.com", "/Dimonovich/TV/Dimonovich/FREE/TV"),
+    ("https://", "://githubusercontent.com", "/IPTVSHARED/VeronaTV/refs/heads/main/VeronaTV.m3u"),
+    ("https://", "://githubusercontent.com", "/artem-art998/IPTVru/refs/heads/main/iptv126.m3u"),
     ("https://", "smolnp.github.io", "/IPTVru/IPTVru.m3u"),
     ("https://", "satexpresstv.ru", "/apk/setv.m3u"),
     ("https://", "gclnk.com", "/lf4JtBLc"),
-    ("https://", "://githubusercontent.com", "/hujingguang/ChinaIPTV/main/Russia.m3u8"),
-
 ]
 
 # Базовые 100% рабочие каналы в РФ (не проверяются с IP GitHub Actions)
@@ -60,8 +56,15 @@ MY_DIRECT_PARTS = [
     ("Кино 1 International", "https://", "kino-1.catcast.tv", "/content/38617/index.m3u8"),
     ("RT Doc HD", "https://", "rttv.com", "/dvr/rtdru/rtdru1080.m3u8"),
     ("Моя Планета", "http://", "vod.tuva.ru", "/myplanet/index.m3u8"),
-    ("Ретро ТВ", "http://", "176.118.197.101", "/Retro/index.m3u8"),
     ("Большая Азия", "https://", "live-bigasia.cdnvideo.ru", "/bigasia/bigasia.smil/playlist.m3u8"),
+    ("Мосфильм. Золотая коллекция", "http://", "185.121.1.163:8083", "/Mosfilm/index.m3u8"),
+    ("Мосфильм. Золотая коллекция", "http://", "195.64.140.147:10078", "/78"),
+    ("Viju Explore", "https://", "flussonic.mkpnet.ru", "/tv-7c57a4c3f9a896ea/video.m3u8"),
+    ("Viju Explore", "http://", "195.64.140.147:10144", "/144"),
+    ("Viju History", "http://", "flussonic.mkpnet.ru", "/tv-687ba838ca927b9a/video.m3u8"),
+    ("Viju History", "http://", "195.64.140.147:10145", "/145"),
+    ("365 дней", "http://", "195.64.140.147:10095", "/95"),
+    ("Nat Geo Wild", "http://", "78.108.244.134:8899", "/ngw"),
 ]
 
 SEARCH_KEYWORDS = [
@@ -97,9 +100,9 @@ DEAD_HOSTS = (
     "bl.rutube.ru", "arbiter.bolshoe.tv", "hls.stb.md"
 )
 
-SKIP_WORDS_RE = re.compile(r"(?:\b(?:science|investigation|id|tlc|animal)\b|\+[247])", re.IGNORECASE)
-TVG_ID_RE = re.compile(r'tvg-id="([^"]*)"', re.IGNORECASE)
-TVG_LOGO_RE = re.compile(r'tvg-logo="([^"]*)"', re.IGNORECASE)
+SKIP_WORDS_RE = re.compile(
+    r"(?:science|investigation|\bid\b|tlc|animal|kids|h&h|polsat|зоо|zoo|природа|nature|туриста|tourist|любимое кино|приключения|\+[247])",
+    re.IGNORECASE,
 
 
 def load_config() -> dict:
