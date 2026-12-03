@@ -100,9 +100,8 @@ DEAD_HOSTS = (
     "bl.rutube.ru", "arbiter.bolshoe.tv", "hls.stb.md"
 )
 
-SKIP_WORDS_RE = re.compile(
-    r"(?:science|investigation|\bid\b|tlc|animal|kids|h&h|polsat|зоо|zoo|природа|nature|туриста|tourist|любимое кино|приключения|\+[247])",
-    re.IGNORECASE,
+SKIP_WORDS_RE = re.compile(r"(?:science|investigation|\bid\b|tlc|animal|kids|h&h|polsat|зоо|zoo|природа|nature|туриста|tourist|любимое кино|приключения|\+[247])", re.IGNORECASE)
+
 
 
 def load_config() -> dict:
