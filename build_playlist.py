@@ -65,6 +65,8 @@ RAW_DIRECT = [
     ("Viju History", "http", "195.64.140.147:10145", "/145"),
     ("365 дней", "http", "195.64.140.147:10095", "/95"),
     ("Nat Geo Wild", "http", "78.108.244.134:8899", "/ngw"),
+    ("Travel+Adventure", "http", "195.64.140.147:10136", "/136"),
+    ("Travel Channel", "http", "195.64.140.147:10137", "/137"),
 ]
 MY_DIRECT_PARTS = [(name, f"{p}://{h}{path}") for name, p, h, path in RAW_DIRECT]
 SEARCH_KEYWORDS = [
