@@ -48,6 +48,7 @@ DEFAULT_SOURCES = [
 
 # Базовые 100% рабочие каналы в РФ (не проверяются с IP GitHub Actions)
 MY_DIRECT_PARTS = [
+    # Базовые эфирные и кино
     ("НТВ", "https://", "cdn.ntv.ru", "/ntv0_hd/tracks-v1a1/playlist.m3u8"),
     ("НТВ (резерв)", "http://", "zabava-htlive.cdn.ngenix.net", "/hls/CH_NTV/variant.m3u8"),
     ("НТВ Хит", "https://", "cdn.ntv.ru", "/th_hit/tracks-v1a1/playlist.m3u8"),
@@ -60,31 +61,21 @@ MY_DIRECT_PARTS = [
     ("RT Doc HD", "https://", "rttv.com", "/dvr/rtdru/rtdru1080.m3u8"),
     ("Моя Планета", "http://", "vod.tuva.ru", "/myplanet/index.m3u8"),
     ("Ретро ТВ", "http://", "176.118.197.101", "/Retro/index.m3u8"),
-    ("Viju History", "http://", "iptv46.mcx-ix.ru:8077", "/History-HD/index.m3u8"),
-]
 
-SEARCH_KEYWORDS = [
-    ("мосфильм", "Мосфильм. Золотая коллекция"),
-    ("nat geo wild", "Nat Geo Wild"),
-    ("national geo wild", "Nat Geo Wild"),
-    ("national geographic", "National Geographic"),
-    ("нэшнл географик", "National Geographic"),
-    ("discovery", "Discovery"),
-    ("дискавери", "Discovery"),
-    ("телепутешествия", "Телепутешествия"),
-    ("teleputeshestviya", "Телепутешествия"),
-    ("большая азия", "Большая Азия"),
-    ("big asia", "Большая Азия"),
-    ("365 дней", "365 дней"),
-    ("365 days", "365 дней"),
-    ("travel+adventure", "Travel+Adventure"),
-    ("travel + adventure", "Travel+Adventure"),
-    ("travel adventure", "Travel+Adventure"),
-    ("viju history", "Viju History"),
-    ("viasat history", "Viju History"),
-    ("viju explore", "Viju Explore"),
-    ("viasat explore", "Viju Explore"),
-    ("моя стихия", "Моя стихия"),
+    # Новые добавленные каналы (прямые потоки без токенов)
+    ("Мосфильм. Золотая коллекция", "http://", "5.8.11.96:8099", "/mosfilmhd/index.m3u8"),
+    ("Мосфильм. Золотая коллекция", "http://", "178.134.1.158:8081", "/mosfilm/index.m3u8"),
+    ("Nat Geo Wild", "http://", "178.217.72.72", "/Nat_Geo_Wild_HD/index.m3u8"),
+    ("Nat Geo Wild", "http://", "91.194.191.241:8081", "/chid112/tracks-v1a1/mono.m3u8"),
+    ("National Geographic", "http://", "178.217.72.72", "/National_Geographic_HD/index.m3u8"),
+    ("National Geographic", "http://", "46.8.46.14", "/National_Geographic/index.m3u8"),
+    ("Discovery", "http://", "178.217.72.72", "/Discovery_HD/index.m3u8"),
+    ("Discovery", "http://", "iptv46.mcx-ix.ru:8077", "/DiscoveryChannelHD/index.m3u8"),
+    ("Телепутешествия", "http://", "31.148.48.15", "/Teleputeshestviya/index.m3u8"),
+    ("Большая Азия", "https://", "live-bigasia.cdnvideo.ru", "/bigasia/bigasia.smil/playlist.m3u8"),
+    ("365 дней", "http://", "45.11.139.43:8555", "/365dney/index.m3u8"),
+    ("Viju History", "http://", "iptv46.mcx-ix.ru:8077", "/History-HD/index.m3u8"),
+    ("Viju History", "http://", "91.194.191.241:8081", "/chid105/tracks-v1a1/mono.m3u8"),
 ]
 
 # Домены с мертвыми/протухающими токенами и геоблоком (из анализа ваших источников)
