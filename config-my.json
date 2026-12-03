@@ -1,6 +1,6 @@
 {
-  "timeout_sec": 8,
-  "check_streams": true,
+  "timeout_sec": 10,
+  "check_streams": false,
   "max_per_channel": 4,
   "epg_url": "http://epg.one"
 }
