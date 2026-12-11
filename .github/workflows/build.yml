@@ -29,9 +29,14 @@ jobs:
         run: |
           git config user.name "playlist-bot"
           git config user.email "playlist-bot@https://github.com"
-          git add playlist-my.m3u status-my.txt
-          if ! git diff --cached --quiet; then
-            git commit -m "update playlist-my"
+          if ! git diff --quiet playlist-my.m3u status-my.txt; then
+            cp playlist-my.m3u /tmp/playlist-my.m3u
+            cp status-my.txt /tmp/status-my.txt
+            git checkout -- playlist-my.m3u status-my.txt
             git pull --rebase origin main
+            cp /tmp/playlist-my.m3u playlist-my.m3u
+            cp /tmp/status-my.txt status-my.txt
+            git add playlist-my.m3u status-my.txt
+            git commit -m "update playlist-my"
             git push
           fi
