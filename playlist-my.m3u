@@ -23,11 +23,11 @@ https://kino-1.catcast.tv/content/38617/index.m3u8
 https://rttv.com/dvr/rtdru/rtdru1080.m3u8
 #EXTINF:-1 group-title="ТВ",Моя Планета
 http://vod.tuva.ru/myplanet/index.m3u8
-#EXTINF:-1 group-title="ТВ",Большая Азия
+#EXTINF:-1 tvg-logo="https://tavrida-telecom.ru/wp-content/uploads/2025/02/89.png" group-title="ТВ",Большая Азия
 https://live-bigasia.cdnvideo.ru/bigasia/bigasia.smil/playlist.m3u8
-#EXTINF:-1 tvg-id="mosfilm" tvg-logo="https://iptvx.one/picons/mosfilm.png" group-title="ТВ",Мосфильм. Золотая коллекция
+#EXTINF:-1 tvg-logo="https://tavrida-telecom.ru/wp-content/uploads/2025/02/42.png" group-title="ТВ",Мосфильм. Золотая коллекция
 http://185.121.1.163:8083/Mosfilm/index.m3u8
-#EXTINF:-1 tvg-id="mosfilm" tvg-logo="https://iptvx.one/picons/mosfilm.png" group-title="ТВ",Мосфильм. Золотая коллекция
+#EXTINF:-1 tvg-logo="https://tavrida-telecom.ru/wp-content/uploads/2025/02/42.png" group-title="ТВ",Мосфильм. Золотая коллекция
 http://195.64.140.147:10078/78
 #EXTINF:-1 group-title="ТВ",Viju Explore
 https://flussonic.mkpnet.ru/tv-7c57a4c3f9a896ea/video.m3u8
@@ -39,7 +39,7 @@ http://flussonic.mkpnet.ru/tv-687ba838ca927b9a/video.m3u8
 http://195.64.140.147:10145/145
 #EXTINF:-1 group-title="ТВ",365 дней
 http://195.64.140.147:10095/95
-#EXTINF:-1 group-title="ТВ",Nat Geo Wild
+#EXTINF:-1 tvg-id="nat-geo-wild" group-title="ТВ",Nat Geo Wild
 http://78.108.244.134:8899/ngw
 #EXTINF:-1 group-title="ТВ",Travel+Adventure
 http://195.64.140.147:10136/136
@@ -61,6 +61,10 @@ http://185.76.10.53:8080/srv5/mosfilm/tracks-v1a1/mono.m3u8?cid=144&did=5366158&
 http://mfe02.cliptv.az/dash/Discovery_Channel_HDqwer456y.ism/playlist.mpd
 #EXTINF:-1 tvg-id="history-viasat-en" group-title="ТВ",Viju History
 http://94.232.127.28:8080/viasathistory/index.m3u8
+#EXTINF:-1 tvg-id="nat-geo-wild" group-title="ТВ",Nat Geo Wild
+http://178.217.72.72/Nat_Geo_Wild_HD/index.m3u8
+#EXTINF:-1 tvg-id="discovery-channel" group-title="ТВ",Discovery
+http://178.217.72.72/Discovery_HD/index.m3u8
 #EXTINF:-1 tvg-id="discovery-channel" group-title="ТВ",Discovery
 http://94.232.127.28:8080/discovery-east/index.m3u8
 #EXTINF:-1 group-title="ТВ",Viju History
@@ -74,6 +78,4 @@ http://91.205.196.7:8000/play/a024
 #EXTINF:-1 group-title="ТВ",Viju Explore
 http://217.113.25.19:6333/play/a00w/index.m3u8
 #EXTINF:-1 group-title="ТВ",Viju Explore
-http://213.91.179.28:8000/play/a058
-#EXTINF:-1 group-title="ТВ",Discovery
-http://213.91.179.28:8000/play/a044
+http://tv.ttk.mx:9184
