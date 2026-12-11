@@ -216,7 +216,7 @@ def check_stream_alive(item: dict) -> dict | None:
 
 
 def parse_for_my_playlist(text: str) -> list[dict]:
-    items: list[dict] = []
+    items: list[dict] = list()
     cur_meta: tuple[str, str, str, bool] | None = None
     for raw_line in text.splitlines():
         line = raw_line.strip()
@@ -238,8 +238,11 @@ def parse_for_my_playlist(text: str) -> list[dict]:
                     "tvg_id": tvg_id,
                     "tvg_logo": tvg_logo,
                     "url": line,
+                    "priority": 1 if is_hd else 2,
+                })
+    return items
 
-                    ```python
+
 def run_builder() -> None:
     t0 = time.time()
     cfg = load_config()
@@ -336,3 +339,4 @@ def run_builder() -> None:
 
 if __name__ == "__main__":
     run_builder()
+
