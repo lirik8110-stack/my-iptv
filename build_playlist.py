@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-
 from __future__ import annotations
-
 import json
 import os
 import re
@@ -13,23 +11,19 @@ import urllib.request
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
-
 ROOT = os.path.dirname(os.path.abspath(__file__))
 CONFIG = os.environ.get("M3U_CONFIG") or os.path.join(ROOT, "config-my.json")
 OUT = os.environ.get("M3U_OUT") or os.path.join(ROOT, "playlist-my.m3u")
 STATUS = os.environ.get("M3U_STATUS") or os.path.join(ROOT, "status-my.txt")
-
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
 EPG_URL = "http://epg.one" + "/ru2.xml.gz"
 GH = "raw." + "githubusercontent.com"
-
 JUNK_URL = re.compile(
     r"^(?:https?://(?:127\.0\.0\.1|localhost|0\.0\.0\.0|\[?::1\]?)(?::\d+)?(?:/|$)"
     r"|https?://(?:10\.|192\.168\.|172\.(?:1[6-9]|2\d|3)\.)"
     r"|https?://[^/]*:(?:0|1)/)",
     re.IGNORECASE,
 )
-
 RAW_SOURCES = [
     ("https", GH, "/blackbirdstudiorus/IPTVPlay/main/IPTVPlay.m3u"),
     ("https", GH, "/blackbirdstudiorus/IPTVPlay/main/KionPlus.m3u"),
@@ -98,19 +92,16 @@ SEARCH_KEYWORDS = [
     ("dw на русском", "Deutsche Welle"),
     ("dw russian", "Deutsche Welle"),
 ]
-
 DEAD_HOSTS = (
     "127.0.0.1", "localhost", "splay.uz", "cinerama.uz",
     "188.190.222.53", "ott.tricolor.tv", "peers.tv",
     "bl.rutube.ru", "arbiter.bolshoe.tv", "hls.stb.md"
 )
-
 BAD_WORDS = (
     "science", "investigation", "tlc", "animal", "kids", "h&h", "polsat",
     "зоо", "zoo", "природа", "nature", "туриста", "tourist",
     "любимое кино", "приключения", "тест", "test", "резерв", "backup"
 )
-
 TIME_SHIFT_RE = re.compile(r"(?:^|[\s(\[])[+-]\d{1,2}(?:$|[\s)\]])")
 FOREIGN_LANG_RE = re.compile(r"\b(?:pl|de|tr|ro|ua|kz|cz|bg|hu|es|fr|it|arabic|english)\b", re.IGNORECASE)
 HD_TAG_RE = re.compile(r"\b(?:HD|FHD|1080p?|UHD|4K)\b", re.IGNORECASE)
@@ -118,14 +109,12 @@ HD_TAG_RE = re.compile(r"\b(?:HD|FHD|1080p?|UHD|4K)\b", re.IGNORECASE)
 TVG_ID_RE = re.compile(r'tvg-id="([^"]*)"', re.IGNORECASE)
 TVG_LOGO_RE = re.compile(r'tvg-logo="([^"]*)"', re.IGNORECASE)
 
-
 def load_config() -> dict:
     if not os.path.exists(CONFIG):
         return {}
     with open(CONFIG, "r", encoding="utf-8") as f:
         content = f.read().strip()
         return json.loads(content) if content else {}
-
 
 def extract_extinf_meta(extinf_line: str) -> tuple[str, str, str, bool, bool]:
     if "," not in extinf_line:
@@ -143,7 +132,6 @@ def extract_extinf_meta(extinf_line: str) -> tuple[str, str, str, bool, bool]:
     tvg_logo = logo_match.group(1).strip() if logo_match else ""
     return clean_name, tvg_id, tvg_logo, is_vpn, is_hd
 
-
 def match_target_channel(raw_name: str) -> str | None:
     cleaned = raw_name.lower()
     if any(w in cleaned for w in BAD_WORDS):
@@ -157,7 +145,6 @@ def match_target_channel(raw_name: str) -> str | None:
             return label
     return None
 
-
 def is_junk_url(url: str) -> bool:
     u = (url or "").strip()
     if not u or not u.startswith(("http://", "https://")):
@@ -166,7 +153,6 @@ def is_junk_url(url: str) -> bool:
     if u_low.endswith((".mp4", ".mkv", ".avi")) or any(bad in u_low for bad in DEAD_HOSTS):
         return True
     return bool(JUNK_URL.match(u))
-
 
 def http_get(url: str, timeout: int = 8) -> str:
     ctx = ssl.create_default_context()
@@ -186,7 +172,6 @@ def http_get(url: str, timeout: int = 8) -> str:
         return raw.decode("utf-8", "replace")
     except Exception:
         return ""
-
 
 def check_stream_alive(item: dict) -> dict | None:
     ctx = ssl.create_default_context()
@@ -214,7 +199,6 @@ def check_stream_alive(item: dict) -> dict | None:
         pass
     return None
 
-
 def parse_for_my_playlist(text: str) -> list[dict]:
     items: list[dict] = []
     cur_meta: tuple[str, str, str, bool] | None = None
@@ -241,6 +225,5 @@ def parse_for_my_playlist(text: str) -> list[dict]:
                     "priority": 1 if is_hd else 2,
                 })
     return items
-
 
 def main() -> None:
