@@ -69,9 +69,8 @@ RAW_DIRECT = [
     ("Travel Channel", "http", "195.64.140.147:10137", "/137"),
     ("Deutsche Welle", "https", "dwamdstream110.akamaized.net", "/hls/live/2017971/dwstream110/master.m3u8"),
 ]
-
-]
 MY_DIRECT_PARTS = [(name, f"{p}://{h}{path}") for name, p, h, path in RAW_DIRECT]
+
 SEARCH_KEYWORDS = [
     ("мосфильм", "Мосфильм. Золотая коллекция"),
     ("nat geo wild", "Nat Geo Wild"),
@@ -99,7 +98,6 @@ SEARCH_KEYWORDS = [
     ("dw на русском", "Deutsche Welle"),
     ("dw russian", "Deutsche Welle"),
 ]
-
 DEAD_HOSTS = (
     "127.0.0.1", "localhost", "splay.uz", "cinerama.uz",
     "188.190.222.53", "ott.tricolor.tv", "peers.tv",
