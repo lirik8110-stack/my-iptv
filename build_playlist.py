@@ -238,9 +238,101 @@ def parse_for_my_playlist(text: str) -> list[dict]:
                     "tvg_id": tvg_id,
                     "tvg_logo": tvg_logo,
                     "url": line,
-                    "priority": 1 if is_hd else 2,
-                })
-    return items
+
+                    ```python
+def run_builder() -> None:
+    t0 = time.time()
+    cfg = load_config()
+    sources = cfg.get("sources") or DEFAULT_SOURCES
+    only_alive = bool(cfg.get("only_alive", False))
+    max_per_channel = int(cfg.get("max_per_channel", 3))
+
+    candidates: list[dict] = list()
+    meta_by_name: dict[str, dict[str, str]] = {}
+
+    for name, url in MY_DIRECT_PARTS:
+        candidates.append({
+            "name": name,
+            "tvg_id": "",
+            "tvg_logo": "",
+            "url": url,
+            "priority": 0,
+        })
+
+    status_lines = [f"Updated: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}"]
+
+    with ThreadPoolExecutor(max_workers=12) as pool:
+        results = list(pool.map(http_get, sources))
+
+    for src, text in zip(sources, results):
+        if not text:
+            status_lines.append(f"FAIL | {src}")
+            continue
+        parsed = parse_for_my_playlist(text)
+        status_lines.append(f"OK ({len(parsed)}) | {src}")
+        for item in parsed:
+            candidates.append(item)
+            nm = item["name"]
+            if nm not in meta_by_name:
+                meta_by_name[nm] = {"tvg_id": "", "tvg_logo": ""}
+            if item["tvg_id"] and not meta_by_name[nm]["tvg_id"]:
+                meta_by_name[nm]["tvg_id"] = item["tvg_id"]
+            if item["tvg_logo"] and not meta_by_name[nm]["tvg_logo"]:
+                meta_by_name[nm]["tvg_logo"] = item["tvg_logo"]
+
+    seen_urls: set[str] = set()
+    unique_candidates: list[dict] = list()
+    candidates.sort(key=lambda x: x["priority"])
+
+    for item in candidates:
+        u = item["url"]
+        if u in seen_urls:
+            continue
+        seen_urls.add(u)
+        nm = item["name"]
+        if nm in meta_by_name:
+            if not item["tvg_id"]:
+                item["tvg_id"] = meta_by_name[nm]["tvg_id"]
+            if not item["tvg_logo"]:
+                item["tvg_logo"] = meta_by_name[nm]["tvg_logo"]
+        unique_candidates.append(item)
+
+    if only_alive:
+        with ThreadPoolExecutor(max_workers=32) as pool:
+            checked = list(pool.map(check_stream_alive, unique_candidates))
+        alive_items = [x for x in checked if x is not None]
+    else:
+        alive_items = unique_candidates
+
+    per_channel_counts: Counter[str] = Counter()
+    final_items: list[dict] = list()
+    for item in alive_items:
+        nm = item["name"]
+        if max_per_channel > 0 and per_channel_counts[nm] >= max_per_channel:
+            continue
+        per_channel_counts[nm] += 1
+        final_items.append(item)
+
+    lines = [f'#EXTM3U x-tvg-url="{EPG_URL}"']
+    for item in final_items:
+        attrs: list[str] = list()
+        if item["tvg_id"]:
+            attrs.append(f'tvg-id="{item["tvg_id"]}"')
+        if item["tvg_logo"]:
+            attrs.append(f'tvg-logo="{item["tvg_logo"]}"')
+        attrs.append('group-title="Избранное"')
+        attr_str = (" " + " ".join(attrs)) if attrs else ""
+        lines.append(f'#EXTINF:-1{attr_str},{item["name"]}')
+        lines.append(item["url"])
+
+    with open(OUT, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+
+    elapsed = round(time.time() - t0, 2)
+    status_lines.insert(1, f"Total channels: {len(final_items)} | Unique channels: {len(per_channel_counts)} | Time: {elapsed}s")
+    with open(STATUS, "w", encoding="utf-8") as f:
+        f.write("\n".join(status_lines) + "\n")
 
 
-def main() -> None:
+if __name__ == "__main__":
+    run_builder()
