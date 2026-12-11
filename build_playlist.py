@@ -98,6 +98,7 @@ SEARCH_KEYWORDS = [
     ("dw на русском", "Deutsche Welle"),
     ("dw russian", "Deutsche Welle"),
 ]
+
 DEAD_HOSTS = (
     "127.0.0.1", "localhost", "splay.uz", "cinerama.uz",
     "188.190.222.53", "ott.tricolor.tv", "peers.tv",
@@ -107,10 +108,16 @@ DEAD_HOSTS = (
 BAD_WORDS = (
     "science", "investigation", "tlc", "animal", "kids", "h&h", "polsat",
     "зоо", "zoo", "природа", "nature", "туриста", "tourist",
-    "любимое кино", "приключения", "+2", "+4", "+7"
+    "любимое кино", "приключения", "тест", "test", "резерв", "backup"
 )
+
+TIME_SHIFT_RE = re.compile(r"(?:^|[\s(\[])[+-]\d{1,2}(?:$|[\s)\]])")
+FOREIGN_LANG_RE = re.compile(r"\b(?:pl|de|tr|ro|ua|kz|cz|bg|hu|es|fr|it|arabic|english)\b", re.IGNORECASE)
+HD_TAG_RE = re.compile(r"\b(?:HD|FHD|1080p?|UHD|4K)\b", re.IGNORECASE)
+
 TVG_ID_RE = re.compile(r'tvg-id="([^"]*)"', re.IGNORECASE)
 TVG_LOGO_RE = re.compile(r'tvg-logo="([^"]*)"', re.IGNORECASE)
+
 
 def load_config() -> dict:
     if not os.path.exists(CONFIG):
@@ -119,38 +126,47 @@ def load_config() -> dict:
         content = f.read().strip()
         return json.loads(content) if content else {}
 
-def extract_extinf_meta(extinf_line: str) -> tuple[str, str, str, bool]:
+
+def extract_extinf_meta(extinf_line: str) -> tuple[str, str, str, bool, bool]:
     if "," not in extinf_line:
-        return "", "", "", False
+        return "", "", "", False, False
     meta_part, name_part = extinf_line.rsplit(",", 1)
-    is_vpn = "(vpn" in meta_part.lower()
+    is_vpn = "(vpn" in meta_part.lower() or "(vpn" in name_part.lower()
     raw = name_part.strip().strip('"').strip()
-    raw = re.sub(r"\s*\([^)]*\)", "", raw)
-    raw = re.sub(r"\b(?:HD|FHD|SD|4K)\b", "", raw, flags=re.IGNORECASE)
-    clean_name = re.sub(r"\s{2,}", " ", raw).strip()
+    is_hd = bool(HD_TAG_RE.search(raw))
+    raw_no_brackets = re.sub(r"\s*\([^)]*\)", "", raw)
+    raw_clean = re.sub(r"\b(?:HD|FHD|SD|UHD|4K)\b", "", raw_no_brackets, flags=re.IGNORECASE)
+    clean_name = re.sub(r"\s{2,}", " ", raw_clean).strip()
     id_match = TVG_ID_RE.search(meta_part)
     logo_match = TVG_LOGO_RE.search(meta_part)
     tvg_id = id_match.group(1).strip() if id_match else ""
     tvg_logo = logo_match.group(1).strip() if logo_match else ""
-    return clean_name, tvg_id, tvg_logo, is_vpn
+    return clean_name, tvg_id, tvg_logo, is_vpn, is_hd
+
 
 def match_target_channel(raw_name: str) -> str | None:
     cleaned = raw_name.lower()
-    if any(w in cleaned for w in BAD_WORDS) or re.search(r"\bid\b", cleaned):
+    if any(w in cleaned for w in BAD_WORDS):
+        return None
+    if TIME_SHIFT_RE.search(cleaned) or re.search(r"\bid\b", cleaned):
+        return None
+    if FOREIGN_LANG_RE.search(cleaned):
         return None
     for kw, label in SEARCH_KEYWORDS:
         if kw in cleaned:
             return label
     return None
 
+
 def is_junk_url(url: str) -> bool:
     u = (url or "").strip()
     if not u or not u.startswith(("http://", "https://")):
         return True
     u_low = u.lower()
-    if u_low.endswith(".mp4") or any(bad in u_low for bad in DEAD_HOSTS):
+    if u_low.endswith((".mp4", ".mkv", ".avi")) or any(bad in u_low for bad in DEAD_HOSTS):
         return True
     return bool(JUNK_URL.match(u))
+
 
 def http_get(url: str, timeout: int = 8) -> str:
     ctx = ssl.create_default_context()
@@ -171,15 +187,26 @@ def http_get(url: str, timeout: int = 8) -> str:
     except Exception:
         return ""
 
+
 def check_stream_alive(item: dict) -> dict | None:
     ctx = ssl.create_default_context()
     ctx.check_hostname = False
     ctx.verify_mode = ssl.CERT_NONE
+    url = item["url"]
     try:
-        req = urllib.request.Request(item["url"], method="GET", headers={"User-Agent": UA, "Range": "bytes=0-512"})
-        with urllib.request.urlopen(req, timeout=4, context=ctx) as r:
-            if r.status in (200, 206, 301, 302, 307, 308):
-                return item
+        req = urllib.request.Request(url, method="GET", headers={"User-Agent": UA, "Range": "bytes=0-1024"})
+        with urllib.request.urlopen(req, timeout=5, context=ctx) as r:
+            if r.status not in (200, 206, 301, 302, 307, 308):
+                return None
+            chunk = r.read(512)
+            if not chunk:
+                return None
+            head_low = chunk[:200].lower()
+            if b"<!doctype" in head_low or b"<html" in head_low or b"error" in head_low:
+                return None
+            if ".m3u8" in url.lower() and b"#extm3u" not in head_low:
+                return None
+            return item
     except urllib.error.HTTPError as e:
         if e.code in (403, 451, 405):
             return item
@@ -187,127 +214,33 @@ def check_stream_alive(item: dict) -> dict | None:
         pass
     return None
 
+
 def parse_for_my_playlist(text: str) -> list[dict]:
     items: list[dict] = []
-    cur_meta: tuple[str, str, str] | None = None
+    cur_meta: tuple[str, str, str, bool] | None = None
     for raw_line in text.splitlines():
         line = raw_line.strip()
         if not line:
             continue
         if line.upper().startswith("#EXTINF"):
-            ch_name, tvg_id, tvg_logo, is_vpn = extract_extinf_meta(line)
+            ch_name, tvg_id, tvg_logo, is_vpn, is_hd = extract_extinf_meta(line)
             if is_vpn:
                 cur_meta = None
                 continue
             label = match_target_channel(ch_name)
-            cur_meta = (label, tvg_id, tvg_logo) if label else None
-            continue
-        if line.startswith("#"):
-            continue
-        if cur_meta:
-            if not is_junk_url(line):
-                items.append({"name": cur_meta[0], "tvg_id": cur_meta[1], "tvg_logo": cur_meta[2], "group": "ТВ", "url": line})
+            cur_meta = (label, tvg_id, tvg_logo, is_hd) if label else None
+        elif not line.startswith("#") and cur_meta:
+            label, tvg_id, tvg_logo, is_hd = cur_meta
             cur_meta = None
+            if not is_junk_url(line):
+                items.append({
+                    "name": label,
+                    "tvg_id": tvg_id,
+                    "tvg_logo": tvg_logo,
+                    "url": line,
+                    "priority": 1 if is_hd else 2,
+                })
     return items
 
-def parse_general_playlist(text: str, cfg: dict) -> list[dict]:
-    include_names = {n.lower().strip() for n in cfg.get("include_names", []) if n.strip()}
-    exclude_names = {n.lower().strip() for n in cfg.get("exclude_exact_names", []) if n.strip()}
-    items: list[dict] = []
-    cur_meta: tuple[str, str, str] | None = None
-    for raw_line in text.splitlines():
-        line = raw_line.strip()
-        if not line:
-            continue
-        if line.upper().startswith("#EXTINF"):
-            ch_name, tvg_id, tvg_logo, is_vpn = extract_extinf_meta(line)
-            ch_lower = ch_name.lower()
-            if is_vpn or ch_lower in exclude_names or (include_names and ch_lower not in include_names):
-                cur_meta = None
-                continue
-            cur_meta = (ch_name, tvg_id, tvg_logo)
-            continue
-        if line.startswith("#"):
-            continue
-        if cur_meta:
-            if not is_junk_url(line):
-                items.append({"name": cur_meta[0], "tvg_id": cur_meta[1], "tvg_logo": cur_meta[2], "group": cfg.get("force_group") or "ТВ", "url": line})
-            cur_meta = None
-    return items
-def format_extinf(ch: dict) -> str:
-    attrs = []
-    if ch.get("tvg_id"):
-        attrs.append(f'tvg-id="{ch["tvg_id"]}"')
-    if ch.get("tvg_logo"):
-        attrs.append(f'tvg-logo="{ch["tvg_logo"]}"')
-    attrs.append(f'group-title="{ch["group"]}"')
-    line = f'#EXTINF:-1 {" ".join(attrs)},{ch["name"]}\n'
-    if "cdn.ntv.ru" in ch["url"]:
-        line += f"#EXTVLCOPT:http-user-agent={UA}\n"
-    return f"{line}{ch['url']}\n"
 
-def main():
-    start_time = time.time()
-    cfg = load_config()
-    is_my_playlist = "config-my" in os.path.basename(CONFIG) or cfg.get("mode") == "my"
-
-    final_channels: list[dict] = []
-    seen_urls = set()
-    sources = cfg.get("sources") or DEFAULT_SOURCES
-    timeout_src = int(cfg.get("timeout_sec", 8))
-
-    if is_my_playlist:
-        for name, url in MY_DIRECT_PARTS:
-            if url not in seen_urls:
-                seen_urls.add(url)
-                final_channels.append({"name": name, "tvg_id": "", "tvg_logo": "", "group": "ТВ", "url": url})
-
-    with ThreadPoolExecutor(max_workers=8) as pool:
-        texts = list(pool.map(lambda u: http_get(u, timeout_src), sources))
-
-    candidates: list[dict] = []
-    for text in texts:
-        if not text:
-            continue
-        parsed = parse_for_my_playlist(text) if is_my_playlist else parse_general_playlist(text, cfg)
-        for item in parsed:
-            if item["url"] not in seen_urls:
-                seen_urls.add(item["url"])
-                candidates.append(item)
-
-    if cfg.get("check_streams", True):
-        with ThreadPoolExecutor(max_workers=20) as pool:
-            checked = [res for res in pool.map(check_stream_alive, candidates) if res]
-    else:
-        checked = candidates
-
-    meta_by_name = {
-        ch["name"]: (ch["tvg_id"], ch["tvg_logo"])
-        for ch in checked if ch.get("tvg_id") or ch.get("tvg_logo")
-    }
-    for ch in final_channels:
-        if ch["name"] in meta_by_name:
-            ch["tvg_id"], ch["tvg_logo"] = meta_by_name[ch["name"]]
-
-    name_counts = Counter(ch["name"] for ch in final_channels)
-    max_per_channel = int(cfg.get("max_per_channel", 4))
-    for ch in checked:
-        if name_counts[ch["name"]] < max_per_channel:
-            final_channels.append(ch)
-            name_counts[ch["name"]] += 1
-
-    if len(final_channels) >= 5:
-        with open(OUT, "w", encoding="utf-8") as f:
-            f.write(f'#EXTM3U url-tvg="{cfg.get("epg_url", EPG_URL)}"\n')
-            for ch in final_channels:
-                f.write(format_extinf(ch))
-
-    elapsed = round(time.time() - start_time, 2)
-    now_str = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
-    with open(STATUS, "w", encoding="utf-8") as f:
-        f.write(f"Updated: {now_str}\nChannels: {len(final_channels)}\nTime: {elapsed}s\n")
-
-    print(f"Done: {len(final_channels)} channels ({os.path.basename(OUT)})")
-
-if __name__ == "__main__":
-    main()
+def main() -> None:
