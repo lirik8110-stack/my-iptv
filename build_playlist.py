@@ -67,6 +67,9 @@ RAW_DIRECT = [
     ("Nat Geo Wild", "http", "78.108.244.134:8899", "/ngw"),
     ("Travel+Adventure", "http", "195.64.140.147:10136", "/136"),
     ("Travel Channel", "http", "195.64.140.147:10137", "/137"),
+    ("Deutsche Welle", "https", "dwamdstream110.akamaized.net", "/hls/live/2017971/dwstream110/master.m3u8"),
+]
+
 ]
 MY_DIRECT_PARTS = [(name, f"{p}://{h}{path}") for name, p, h, path in RAW_DIRECT]
 SEARCH_KEYWORDS = [
@@ -90,6 +93,11 @@ SEARCH_KEYWORDS = [
     ("viasat history", "Viju History"),
     ("viju explore", "Viju Explore"),
     ("viasat explore", "Viju Explore"),
+    ("deutsche welle на русском", "Deutsche Welle"),
+    ("deutsche welle ru", "Deutsche Welle"),
+    ("deutsche welle russian", "Deutsche Welle"),
+    ("dw на русском", "Deutsche Welle"),
+    ("dw russian", "Deutsche Welle"),
 ]
 
 DEAD_HOSTS = (
