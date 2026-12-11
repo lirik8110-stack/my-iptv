@@ -89,6 +89,7 @@ SEARCH_KEYWORDS = [
     ("viju history", "Viju History"),
     ("viasat history", "Viju History"),
     ("viju explore", "Viju Explore"),
+    ("Deutsche Welle", "Deutsche Welle"),
     ("viasat explore", "Viju Explore"),
 ]
 
