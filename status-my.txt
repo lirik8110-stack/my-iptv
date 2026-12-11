@@ -1,5 +1,5 @@
-Updated: 2026-12-11 11:16:26 UTC
-Total channels: 51 | Unique channels: 22 | Time: 2.1s
+Updated: 2026-12-11 11:16:38 UTC
+Total channels: 51 | Unique channels: 22 | Time: 2.34s
 OK (21) | https://raw.githubusercontent.com/blackbirdstudiorus/IPTVPlay/main/IPTVPlay.m3u
 OK (0) | https://raw.githubusercontent.com/blackbirdstudiorus/IPTVPlay/main/KionPlus.m3u
 OK (0) | https://karnei4.github.io/Films-FREE-Karnei4.m3u
