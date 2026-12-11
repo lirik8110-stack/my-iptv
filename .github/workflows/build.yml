@@ -11,6 +11,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: build-my-iptv-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -24,7 +28,10 @@ jobs:
       - name: Commit playlist
         run: |
           git config user.name "playlist-bot"
-          git config user.email "bot@://github.com"
+          git config user.email "playlist-bot@https://github.com"
           git add playlist-my.m3u status-my.txt
-          git diff --cached --quiet || git commit -m "update playlist-my"
-          git push
+          if ! git diff --cached --quiet; then
+            git commit -m "update playlist-my"
+            git pull --rebase origin main
+            git push
+          fi
