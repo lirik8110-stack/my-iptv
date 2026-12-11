@@ -1,3 +1,13 @@
-Updated: 2026-12-11 10:59:06 UTC
-Channels: 38
-Time: 10.87s
+Updated: 2026-12-11 11:16:26 UTC
+Total channels: 51 | Unique channels: 22 | Time: 2.1s
+OK (21) | https://raw.githubusercontent.com/blackbirdstudiorus/IPTVPlay/main/IPTVPlay.m3u
+OK (0) | https://raw.githubusercontent.com/blackbirdstudiorus/IPTVPlay/main/KionPlus.m3u
+OK (0) | https://karnei4.github.io/Films-FREE-Karnei4.m3u
+OK (5) | https://spirt007.github.io/Tvru/Rus.m3u
+OK (3) | https://ngrch.github.io/iptv/ru.m3u
+OK (1) | https://raw.githubusercontent.com/Dimonovich/TV/Dimonovich/FREE/TV
+OK (22) | https://raw.githubusercontent.com/IPTVSHARED/VeronaTV/refs/heads/main/VeronaTV.m3u
+OK (2) | https://raw.githubusercontent.com/artem-art998/IPTVru/refs/heads/main/iptv126.m3u
+FAIL | https://smolnp.github.io/IPTVru/IPTVru.m3u
+OK (11) | https://satexpresstv.ru/apk/setv.m3u
+OK (25) | https://gclnk.com/lf4JtBLc
