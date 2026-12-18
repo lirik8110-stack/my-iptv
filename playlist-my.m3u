@@ -100,6 +100,6 @@ http://45.11.139.43:8555/365dney/index.m3u8
 #EXTINF:-1 tvg-id="teleputeshestvia" group-title="Избранное",Телепутешествия
 http://31.148.48.15:80/Teleputeshestviya/index.m3u8
 #EXTINF:-1 tvg-id="365-dnej" group-title="Избранное",365 дней
-http://176.113.48.221:8986/135
+https://cdn.rostelekom-cdn.sbs/live/tXHFq-ZBiGB5UTIf.m3u8
 #EXTINF:-1 tvg-id="teleputeshestvia" group-title="Избранное",Телепутешествия
-http://line.krishkaz.com:80/peterwanke/5F92DC/1478605
+https://cdn.rostelekom-cdn.sbs/live/VAKZmSovoMeufxQR.m3u8
